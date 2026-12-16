@@ -87,6 +87,12 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:#9a92ad}
 .toast.show{transform:translateX(-50%)}
 .modal{position:fixed;inset:0;background:rgba(23,12,45,.55);display:none;place-items:center;padding:16px;z-index:80}
 .modal.open{display:grid}.modal-box{background:#fff;border-radius:20px;padding:22px;width:min(700px,100%);max-height:90vh;overflow:auto}
+.confirm-modal{position:fixed;inset:0;background:rgba(23,12,45,.55);display:none;place-items:center;padding:16px;z-index:90}
+.confirm-modal.open{display:grid}
+.confirm-box{background:linear-gradient(160deg,#fff,#faf8fc);border:1px solid var(--line);border-radius:20px;padding:24px 22px;width:min(430px,100%);box-shadow:0 24px 60px rgba(42,16,96,.30);text-align:center}
+.confirm-box h3{margin:0 0 8px;font-size:19px}.confirm-box h3 em{color:var(--purple);font-family:Georgia,serif}
+.confirm-box p{margin:0;color:var(--muted);font-size:15px;line-height:1.55}
+.confirm-actions{display:flex;gap:10px;margin-top:20px}.confirm-actions .btn{flex:1;min-height:48px}
 .mini-preview{border:1.5px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
 .mini-preview .mp-hero{padding:26px;background:linear-gradient(150deg,#f6f2fd,#ede7fb)}
 .mini-preview h3{font-size:26px;margin:6px 0}.mini-preview h3 em{color:var(--purple);font-family:Georgia,serif}
@@ -105,6 +111,7 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:#9a92ad}
 <div id="app"></div>
 <div class="toast" id="toast"></div>
 <div class="modal" id="modal"><div class="modal-box" id="modalBox"></div></div>
+<div class="confirm-modal" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle"><div class="confirm-box"><h3 id="confirmTitle">Are you <em>sure?</em></h3><p id="confirmMsg"></p><div class="confirm-actions"><button class="btn white" id="confirmCancel" type="button">Cancel</button><button class="btn" id="confirmOk" type="button">Confirm</button></div></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -137,6 +144,26 @@ var page="overview",user=null,auth=null,db=null,editingProject=null,inqView="lis
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function $(id){return document.getElementById(id)}
 function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},3400)}
+/* In-page confirmation (native confirm() is auto-cancelled in some browsers) */
+function askConfirm(message){
+ return new Promise(function(resolve){
+  var modal=$("confirmModal"),okBtn=$("confirmOk"),cancelBtn=$("confirmCancel");
+  $("confirmMsg").textContent=message;
+  modal.classList.add("open");
+  function done(result){
+   modal.classList.remove("open");
+   okBtn.onclick=null;cancelBtn.onclick=null;modal.onclick=null;
+   document.removeEventListener("keydown",onKey,true);
+   resolve(result);
+  }
+  function onKey(e){if(e.key==="Escape"){e.preventDefault();done(false)}else if(e.key==="Enter"){e.preventDefault();done(true)}}
+  okBtn.onclick=function(){done(true)};
+  cancelBtn.onclick=function(){done(false)};
+  modal.onclick=function(e){if(e.target===modal)done(false)};
+  document.addEventListener("keydown",onKey,true);
+  cancelBtn.focus();
+ });
+}
 function fmtDate(v){var d=v&&v.toDate?v.toDate():new Date(v||Date.now());return isNaN(d)?"":d.toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"})}
 function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function statusBadge(s){var m={New:"red",Contacted:"amber","In Discussion":"blue",Converted:"green",Closed:"grey",published:"green",draft:"grey"};return '<span class="badge '+(m[s]||"")+'">'+esc(s)+"</span>"}
@@ -325,7 +352,7 @@ function extractArray(html,name){
  return [];
 }
 function seedImport(){
- if(!confirm("Import the current website projects, services, content and settings into the database? Existing items with the same import IDs will be updated."))return;
+ askConfirm("Import the current website projects, services, content and settings into the database? Existing items with the same import IDs will be updated.").then(function(ok){if(!ok)return;
  var btn=$("seedBtn");btn.disabled=true;btn.textContent="Importing…";
  fetch("index.html",{cache:"no-store"}).then(function(r){return r.text()}).then(function(html){
   var projects=extractArray(html,"PROJECTS"),services=extractArray(html,"SERVICES");
@@ -341,6 +368,7 @@ function seedImport(){
   return chain.then(function(){return logActivity("Imported website content",projects.length+" projects, "+services.length+" services")});
  }).then(function(){toast("Website content imported ✓");return refresh()})
  .catch(function(e){console.error(e);toast("Import failed — check connection and rules");btn.disabled=false;btn.textContent="Import current website content"});
+ });
 }
 /* ---------- projects ---------- */
 function pgProjects(){
@@ -376,8 +404,9 @@ function bindProjActions(redraw){
  }});
  document.querySelectorAll("[data-del]").forEach(function(b){b.onclick=function(){
   var p=DB.projects.find(function(x){return x.id===b.getAttribute("data-del")});
-  if(!confirm('Delete "'+p.title+'" permanently?'))return;
-  deleteDoc("projects",p.id).then(function(){logActivity("Deleted project",p.title);toast("Project deleted");refresh()});
+  askConfirm('Delete "'+p.title+'" permanently?').then(function(ok){if(!ok)return;
+   deleteDoc("projects",p.id).then(function(){logActivity("Deleted project",p.title);toast("Project deleted");refresh()});
+  });
  }});
 }
 /* ---------- project editor ---------- */
@@ -473,7 +502,7 @@ function pgServices(){
  };
  document.querySelectorAll("[data-sedit]").forEach(function(b){b.onclick=function(){svcEdit=DB.services.find(function(x){return x.id===b.getAttribute("data-sedit")});renderShell()}});
  document.querySelectorAll("[data-stoggle]").forEach(function(b){b.onclick=function(){var x=DB.services.find(function(y){return y.id===b.getAttribute("data-stoggle")});x.status=x.status==="published"?"draft":"published";saveDoc("services",x.id,x).then(function(){logActivity("Service "+x.status,x.title);refresh()})}});
- document.querySelectorAll("[data-sdel]").forEach(function(b){b.onclick=function(){var x=DB.services.find(function(y){return y.id===b.getAttribute("data-sdel")});if(confirm('Delete service "'+x.title+'"?'))deleteDoc("services",x.id).then(function(){logActivity("Deleted service",x.title);svcEdit=null;refresh()})}});
+ document.querySelectorAll("[data-sdel]").forEach(function(b){b.onclick=function(){var x=DB.services.find(function(y){return y.id===b.getAttribute("data-sdel")});askConfirm('Delete service "'+x.title+'"?').then(function(ok){if(ok)deleteDoc("services",x.id).then(function(){logActivity("Deleted service",x.title);svcEdit=null;refresh()})})}});
 }
 </script>
 <script>
@@ -503,7 +532,7 @@ function pgMedia(){
    +'<div class="row-actions" style="margin-top:9px"><button class="btn ghost small" data-mcopy="'+m.id+'">Copy reference</button><button class="btn danger small" data-mdel="'+m.id+'">Delete</button></div></div></div>';
   }).join(""):'<div class="empty" style="grid-column:1/-1"><b>No media here yet</b>Upload images above, then use them in projects and services.</div>';
   document.querySelectorAll("[data-mdel]").forEach(function(b){b.onclick=function(){var m=DB.media.find(function(x){return x.id===b.getAttribute("data-mdel")});
-   if(confirm('Delete "'+m.name+'" from Media Library?'))deleteDoc("media",m.id).then(function(){logActivity("Deleted media",m.name);toast("Media deleted");refresh()})}});
+   askConfirm('Delete "'+m.name+'" from Media Library?').then(function(ok){if(ok)deleteDoc("media",m.id).then(function(){logActivity("Deleted media",m.name);toast("Media deleted");refresh()})})}});
   document.querySelectorAll("[data-mcopy]").forEach(function(b){b.onclick=function(){var m=DB.media.find(function(x){return x.id===b.getAttribute("data-mcopy")});
    var ref=m.url||("media:"+m.id);
    if(navigator.clipboard)navigator.clipboard.writeText(ref).then(function(){toast("Reference copied")});else toast(ref)}});
@@ -582,7 +611,7 @@ function bindInqActions(redraw){
  }});
  document.querySelectorAll("[data-idel]").forEach(function(b){b.onclick=function(){
   var i=DB.inquiries.find(function(x){return x.id===b.getAttribute("data-idel")});
-  if(confirm("Delete inquiry from "+i.name+"?"))deleteDoc("inquiries",i.id).then(function(){logActivity("Deleted inquiry",i.name);refresh()});
+  askConfirm("Delete inquiry from "+i.name+"?").then(function(ok){if(ok)deleteDoc("inquiries",i.id).then(function(){logActivity("Deleted inquiry",i.name);refresh()})});
  }});
  document.querySelectorAll("[data-idetail]").forEach(function(b){b.onclick=function(){
   var i=DB.inquiries.find(function(x){return x.id===b.getAttribute("data-idetail")});
@@ -642,7 +671,7 @@ function pgTestimonials(){
  };
  document.querySelectorAll("[data-tedit]").forEach(function(b){b.onclick=function(){testiEdit=DB.testimonials.find(function(x){return x.id===b.getAttribute("data-tedit")});renderShell()}});
  document.querySelectorAll("[data-ttoggle]").forEach(function(b){b.onclick=function(){var x=DB.testimonials.find(function(y){return y.id===b.getAttribute("data-ttoggle")});x.status=x.status==="published"?"draft":"published";saveDoc("testimonials",x.id,x).then(function(){refresh()})}});
- document.querySelectorAll("[data-tdel]").forEach(function(b){b.onclick=function(){var x=DB.testimonials.find(function(y){return y.id===b.getAttribute("data-tdel")});if(confirm("Delete testimonial from "+x.name+"?"))deleteDoc("testimonials",x.id).then(function(){testiEdit=null;refresh()})}});
+ document.querySelectorAll("[data-tdel]").forEach(function(b){b.onclick=function(){var x=DB.testimonials.find(function(y){return y.id===b.getAttribute("data-tdel")});askConfirm("Delete testimonial from "+x.name+"?").then(function(ok){if(ok)deleteDoc("testimonials",x.id).then(function(){testiEdit=null;refresh()})})}});
 }
 </script>
 <script>
@@ -802,8 +831,9 @@ function pgBackup(){
   logActivity("Exported backup","");toast("Backup downloaded ✓");
  };
  $("bk-file").onchange=function(){
-  var f=this.files[0];if(!f)return;
-  if(!confirm("Restore this backup? Matching items will be overwritten."))return;
+  var f=this.files[0],input=this;if(!f)return;
+  askConfirm("Restore this backup? Matching items will be overwritten.").then(function(ok){
+  if(!ok){input.value="";return}
   f.text().then(function(text){
    var data=JSON.parse(text),jobs=[];
    ["projects","services","testimonials","media","inquiries"].forEach(function(kind){
@@ -815,7 +845,8 @@ function pgBackup(){
    var chain=Promise.resolve();
    jobs.forEach(function(job){chain=chain.then(job).then(function(){done++;bar.style.width=Math.round(done/jobs.length*100)+"%";$("bk-status").textContent="Restoring "+done+" / "+jobs.length+"…"})});
    return chain.then(function(){logActivity("Restored backup",jobs.length+" items");toast("Backup restored ✓");refresh()});
-  }).catch(function(e){console.error(e);$("bk-status").textContent="Restore failed — is this a valid backup file?"});
+  }).catch(function(e){console.error(e);$("bk-status").textContent="Restore failed — is this a valid backup file?"}).then(function(){input.value=""});
+  });
  };
 }
 /* ---------- settings ---------- */
