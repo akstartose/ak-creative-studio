@@ -509,7 +509,7 @@ section[id]{scroll-margin-top:92px}
         </div>
         <div class="contact-row">
           <span class="ic mail"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></span>
-          <div class="who"><b>Email</b><span>akeditoroficial@gmail.com</span></div>
+          <div class="who"><b>Email</b><span>Send us an email</span></div>
           <a class="btn btn-mail" href="mailto:akeditoroficial@gmail.com?subject=Project%20inquiry%20—%20AK%20Creative%20Studio" aria-label="Contact AK Creative Studio by email at akeditoroficial@gmail.com">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>
             Contact</a>
@@ -547,11 +547,12 @@ section[id]{scroll-margin-top:92px}
           <div class="field full"><label for="f-desc">Project description *</label><textarea id="f-desc" name="description" placeholder="Tell us about your product, your goal and your timeline…"></textarea><span class="err">Please describe your project (at least 10 characters).</span></div>
           <div class="field full"><label for="f-ref">Reference links (optional)</label><input id="f-ref" name="reference" placeholder="Links to your product, store or inspiration"></div>
         </div>
-        <button class="btn btn-primary" type="submit" style="margin-top:1.4rem;width:100%;justify-content:center">Send Inquiry via WhatsApp
+        <button class="btn btn-primary" type="submit" style="margin-top:1.4rem;width:100%;justify-content:center">Send Inquiry
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </button>
-        <p class="form-note">Submitting opens WhatsApp with your inquiry pre-filled — just press send there, and it reaches the studio instantly.</p>
-        <div class="success" id="formSuccess" role="status">Thank you — your inquiry is ready in WhatsApp. Press send there and we will take it from there.</div>
+        <p class="form-note">Send your inquiry directly from here — it reaches the studio instantly and we reply by email.</p>
+        <div class="success" id="formSuccess" role="status">Thank you — your inquiry has been sent successfully. We will reply by email soon.</div>
+        <div class="success" id="formError" role="alert" style="background:#fef2f2;color:#b91c1c;border-color:#fecaca">Sorry, your inquiry could not be sent. Please try again, or use the green WhatsApp Contact button.</div>
       </form>
     </div>
   </div>
@@ -789,7 +790,7 @@ navLinks.querySelectorAll("a").forEach(function(a){a.addEventListener("click",fu
   navLinks.classList.remove("open");burger.setAttribute("aria-expanded","false");
 });});
 
-/* ---------- Contact form -> WhatsApp ---------- */
+/* ---------- Contact form -> direct inquiry (Firestore) ---------- */
 document.getElementById("inquiryForm").addEventListener("submit",function(e){
   e.preventDefault();
   var v=function(id){return document.getElementById(id).value.trim();};
@@ -806,21 +807,27 @@ document.getElementById("inquiryForm").addEventListener("submit",function(e){
     if(!c[1]){ok=false;if(!firstBad)firstBad=document.getElementById(c[0]);}
   });
   if(!ok){firstBad.focus();return;}
-  var lines=[
-    "Hello AK Creative Studio, I would like to start a project.",
-    "",
-    "Name: "+v("f-name"),
-    "Email: "+v("f-email"),
-    v("f-company")?"Company / Brand: "+v("f-company"):"",
-    "Country: "+v("f-country"),
-    "Service: "+v("f-service"),
-    v("f-budget")?"Budget: "+v("f-budget"):"",
-    "",
-    "Project: "+v("f-desc"),
-    v("f-ref")?"References: "+v("f-ref"):""
-  ].filter(function(x){return x!=="";});
-  document.getElementById("formSuccess").classList.add("show");
-  window.open("https://wa.me/923350494240?text="+encodeURIComponent(lines.join("\n")),"_blank","noopener");
+  var btn=e.target.querySelector('button[type="submit"]');
+  var success=document.getElementById("formSuccess"),error=document.getElementById("formError");
+  success.classList.remove("show");error.classList.remove("show");
+  btn.disabled=true;var btnText=btn.innerHTML;btn.textContent="Sending...";
+  var now=new Date();
+  var fields={
+    name:{stringValue:v("f-name")},email:{stringValue:v("f-email")},
+    company:{stringValue:v("f-company")},country:{stringValue:v("f-country")},
+    service:{stringValue:v("f-service")},budget:{stringValue:v("f-budget")},
+    description:{stringValue:v("f-desc")},reference:{stringValue:v("f-ref")},
+    status:{stringValue:"New"},note:{stringValue:""},
+    createdAt:{timestampValue:now.toISOString()},at:{integerValue:String(now.getTime())}
+  };
+  fetch("https://firestore.googleapis.com/v1/projects/channel-analyzer-d1bc2/databases/(default)/documents/akcs_inquiries?key=AIzaSyC0-Anyjl6l04eCdJ4DjasQrWzkI8O55MQ",{
+    method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:fields})
+  }).then(function(r){
+    if(!r.ok)throw new Error("submit failed");
+    success.classList.add("show");e.target.reset();
+  }).catch(function(){
+    error.classList.add("show");
+  }).finally(function(){btn.disabled=false;btn.innerHTML=btnText;});
 });
 ["f-name","f-email","f-country","f-service","f-desc"].forEach(function(id){
   document.getElementById(id).addEventListener("input",function(){
