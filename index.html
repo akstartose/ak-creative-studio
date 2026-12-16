@@ -8,11 +8,12 @@
 <meta property="og:title" content="AK Creative Studio — Creative that moves brands forward">
 <meta property="og:description" content="UGC & AI video ads, product commercials, CGI advertisements, website development and online stores for brands worldwide.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://akstartose.github.io/ak-creative-studio/">
 <meta property="og:image" content="https://akstartose.github.io/ak-creative-studio/og-image.jpg">
+<meta property="og:url" content="https://akstartose.github.io/ak-creative-studio/">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://akstartose.github.io/ak-creative-studio/og-image.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%235b21b6'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-style='italic' font-size='28' fill='white' text-anchor='middle'%3EAK%3C/text%3E%3C/svg%3E">
 <title>AK Creative Studio — Creative that moves brands forward</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -281,11 +282,23 @@ header{position:sticky;top:0;z-index:60;background:rgba(250,248,252,.88);backdro
 .form-note{color:var(--muted);font-size:.88rem;margin-top:1rem}
 .success{display:none;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:14px;padding:1rem 1.2rem;font-weight:600;margin-top:1.1rem}
 .success.show{display:block}
-.wa-card{display:flex;gap:1.1rem;align-items:center;background:var(--lav-2);border:1px solid var(--line);border-radius:20px;padding:1.4rem;margin-top:1.6rem}
-.wa-card .ic{width:54px;height:54px;flex:none;border-radius:50%;background:#22c55e;color:#fff;display:grid;place-items:center}
-.wa-card b{display:block;font-size:1.05rem}
-.wa-card span{color:var(--muted);font-size:.92rem}
-.wa-card a{margin-left:auto;flex:none}
+.wa-card{display:grid;gap:1.15rem;background:var(--lav-2);border:1px solid var(--line);border-radius:20px;padding:1.4rem;margin-top:1.6rem}
+.contact-row{display:flex;gap:1.1rem;align-items:center}
+.contact-row+.contact-row{border-top:1px solid var(--line);padding-top:1.15rem}
+.contact-row .ic{width:54px;height:54px;flex:none;border-radius:50%;color:#fff;display:grid;place-items:center}
+.contact-row .ic.wa{background:#22c55e}
+.contact-row .ic.mail{background:#ea4335}
+.contact-row .ic.ig{background:linear-gradient(45deg,#f09433,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888)}
+.contact-row .who{min-width:0}
+.contact-row b{display:block;font-size:1.05rem}
+.contact-row span{color:var(--muted);font-size:.92rem;overflow-wrap:anywhere}
+.contact-row .btn{margin-left:auto;flex:none}
+.btn-wa{background:linear-gradient(120deg,#22c55e,#16a34a);color:#fff;box-shadow:0 10px 24px rgba(22,163,74,.3)}
+.btn-wa:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(22,163,74,.38)}
+.btn-mail{background:linear-gradient(120deg,#f04438,#d92d20);color:#fff;box-shadow:0 10px 24px rgba(217,45,32,.28)}
+.btn-mail:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(217,45,32,.36)}
+.btn-ig{background:linear-gradient(45deg,#f09433,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888);color:#fff;box-shadow:0 10px 24px rgba(220,39,67,.3)}
+.btn-ig:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(220,39,67,.38)}
 
 /* ---------- Final CTA + footer ---------- */
 .final-cta{position:relative;border-radius:28px;overflow:hidden;color:#fff;text-align:center;padding:4.2rem 1.5rem}
@@ -299,6 +312,12 @@ footer{border-top:1px solid var(--line);background:var(--paper);padding:3.2rem 0
 .foot-grid h3{font-size:.85rem;letter-spacing:.16em;text-transform:uppercase;margin-bottom:1rem}
 .foot-grid a{display:block;padding:.32rem 0;color:var(--muted);font-weight:600;min-height:36px}
 .foot-grid a:hover{color:var(--purple)}
+.foot-contact{display:grid;gap:.65rem;justify-items:start;margin-bottom:.9rem}
+.foot-grid a.foot-btn{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;padding:.55rem 1.2rem;border-radius:999px;color:#fff;font-weight:700}
+.foot-grid a.foot-btn:hover{color:#fff;transform:translateY(-1px)}
+.foot-grid a.foot-btn.wa{background:linear-gradient(120deg,#22c55e,#16a34a)}
+.foot-grid a.foot-btn.mail{background:linear-gradient(120deg,#f04438,#d92d20)}
+.foot-grid a.foot-btn.ig{background:linear-gradient(45deg,#f09433,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888)}
 .foot-brand p{color:var(--muted);margin-top:1rem;max-width:34ch}
 .foot-bottom{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;border-top:1px solid var(--line);margin-top:2.6rem;padding-top:1.4rem;color:var(--muted);font-size:.9rem}
 
@@ -372,8 +391,8 @@ section[id]{scroll-margin-top:92px}
   .m-body{padding:1.5rem 1.3rem 1.8rem}
   .related{grid-template-columns:1fr 1fr}
   .standard{padding:2.2rem 1.4rem;border-radius:24px}
-  .wa-card{flex-wrap:wrap}
-  .wa-card a{margin-left:0;width:100%;justify-content:center}
+  .contact-row{flex-wrap:wrap}
+  .contact-row .btn{margin-left:0;width:100%;justify-content:center}
   .foot-grid{grid-template-columns:1fr}
 }
 </style>
@@ -481,9 +500,27 @@ section[id]{scroll-margin-top:92px}
       <h2 style="margin:1rem 0">Tell us about your <em>project.</em></h2>
       <p class="lead">Share a few details and we will reply with honest next steps — scope, timeline and what we would create for your brand.</p>
       <div class="wa-card">
-        <span class="ic"><svg width="27" height="27" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.9-4.45 9.9-9.91C21.94 6.45 17.5 2 12.04 2zm0 18.13a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 1 1 6.98 3.86zm4.52-6.14c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.25-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.84-.2-.49-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.13.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.6.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.29z"/></svg></span>
-        <div><b>Chat on WhatsApp</b><span>+92 335 0494240 — fastest reply</span></div>
-        <a class="btn btn-ghost" href="https://wa.me/923350494240?text=Hello%20AK%20Creative%20Studio%2C%20I%20would%20like%20to%20discuss%20a%20project." target="_blank" rel="noopener">Message Us</a>
+        <div class="contact-row">
+          <span class="ic wa"><svg width="27" height="27" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.9-4.45 9.9-9.91C21.94 6.45 17.5 2 12.04 2zm0 18.13a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 1 1 6.98 3.86zm4.52-6.14c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.25-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.84-.2-.49-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.13.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.6.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.29z"/></svg></span>
+          <div class="who"><b>WhatsApp</b><span>Fastest reply</span></div>
+          <a class="btn btn-wa" href="https://wa.me/923350494240?text=Hello%20AK%20Creative%20Studio%2C%20I%20would%20like%20to%20discuss%20a%20project." target="_blank" rel="noopener" aria-label="Contact AK Creative Studio on WhatsApp">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.9-4.45 9.9-9.91C21.94 6.45 17.5 2 12.04 2zm0 18.13a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 1 1 6.98 3.86zm4.52-6.14c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.25-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.84-.2-.49-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.13.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.6.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.29z"/></svg>
+            Contact</a>
+        </div>
+        <div class="contact-row">
+          <span class="ic mail"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></span>
+          <div class="who"><b>Email</b><span>akeditoroficial@gmail.com</span></div>
+          <a class="btn btn-mail" href="mailto:akeditoroficial@gmail.com?subject=Project%20inquiry%20—%20AK%20Creative%20Studio" aria-label="Contact AK Creative Studio by email at akeditoroficial@gmail.com">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>
+            Contact</a>
+        </div>
+        <div class="contact-row">
+          <span class="ic ig"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg></span>
+          <div class="who"><b>Instagram</b><span>@akcreativestudio786</span></div>
+          <a class="btn btn-ig" href="https://www.instagram.com/akcreativestudio786" target="_blank" rel="noopener" aria-label="Follow AK Creative Studio on Instagram, @akcreativestudio786">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg>
+            Follow</a>
+        </div>
       </div>
     </div>
     <div class="contact-card">
@@ -552,7 +589,17 @@ section[id]{scroll-margin-top:92px}
       </div>
       <div>
         <h3>Get in Touch</h3>
-        <a href="https://wa.me/923350494240" target="_blank" rel="noopener">WhatsApp: +92 335 0494240</a>
+        <div class="foot-contact">
+          <a class="foot-btn wa" href="https://wa.me/923350494240?text=Hello%20AK%20Creative%20Studio%2C%20I%20would%20like%20to%20discuss%20a%20project." target="_blank" rel="noopener" aria-label="Contact AK Creative Studio on WhatsApp">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.9-4.45 9.9-9.91C21.94 6.45 17.5 2 12.04 2zm0 18.13a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 1 1 6.98 3.86zm4.52-6.14c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.25-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.84-.2-.49-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.13.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.6.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.29z"/></svg>
+            Contact</a>
+          <a class="foot-btn mail" href="mailto:akeditoroficial@gmail.com?subject=Project%20inquiry%20—%20AK%20Creative%20Studio" aria-label="Contact AK Creative Studio by email at akeditoroficial@gmail.com">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>
+            Contact</a>
+          <a class="foot-btn ig" href="https://www.instagram.com/akcreativestudio786" target="_blank" rel="noopener" aria-label="Follow AK Creative Studio on Instagram, @akcreativestudio786">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg>
+            Follow</a>
+        </div>
         <a href="#contact">Start a Project</a>
         <a href="#work">View Portfolio</a>
       </div>
