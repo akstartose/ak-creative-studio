@@ -5,153 +5,852 @@
 <title>Admin — AK Creative Studio</title>
 <link rel="icon" href="logo.jpg">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#faf8f4;color:#17131f}
-a{color:#6d28d9}.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
-header{display:flex;align-items:center;gap:12px;padding:14px 0}
-header img{width:52px;height:52px;border-radius:50%;object-fit:cover}
-h1{font-size:22px;margin:0}h1 em{color:#6d28d9;font-family:Georgia,serif}
-.sub{color:#6b6478;font-size:13px}
-.card{background:#fff;border:1px solid #ece5f5;border-radius:18px;padding:20px;box-shadow:0 10px 30px rgba(80,40,160,.07)}
-.login{max-width:420px;margin:8vh auto}
-label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px}
-input,select,textarea{width:100%;padding:12px;border:1px solid #ddd3ee;border-radius:12px;font:inherit;background:#fff}
-textarea{min-height:64px;resize:vertical}
-.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:11px 20px;font:inherit;font-weight:700;cursor:pointer;background:#6d28d9;color:#fff}
-.btn.ghost{background:#f1eafd;color:#4c1d95}.btn.danger{background:#fee2e2;color:#b91c1c}.btn.small{padding:8px 14px;font-size:13px}
-.err{display:none;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;padding:10px 12px;border-radius:12px;margin-top:14px;font-size:14px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:16px 0}
-.stat{background:#fff;border:1px solid #ece5f5;border-radius:16px;padding:16px}.stat b{font-size:28px;display:block}.stat span{color:#6b6478;font-size:13px}
-.toolbar{display:grid;grid-template-columns:1fr 200px auto;gap:10px;margin:14px 0}
-@media(max-width:640px){.toolbar{grid-template-columns:1fr}}
-.inq{background:#fff;border:1px solid #ece5f5;border-radius:18px;padding:18px;margin:12px 0;box-shadow:0 8px 24px rgba(80,40,160,.05)}
-.inq h3{margin:0 0 4px;font-size:18px}.meta{color:#6b6478;font-size:13px;line-height:1.6;word-break:break-word}
-.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ede9fe;color:#5b21b6;font-size:12px;font-weight:700}
-.badge.New{background:#dcfce7;color:#166534}.badge.Converted{background:#dbeafe;color:#1d4ed8}.badge.Closed{background:#e5e7eb;color:#374151}
-.desc{white-space:pre-wrap;background:#faf8ff;border-radius:12px;padding:12px;margin:12px 0;line-height:1.55}
-.row{display:grid;grid-template-columns:200px 1fr auto;gap:10px;align-items:start}
-@media(max-width:640px){.row{grid-template-columns:1fr}}
-.empty{text-align:center;color:#6b6478;padding:50px 16px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-</style></head><body>
-<div class="wrap">
-<header><img src="logo.jpg" alt="AK Creative Studio logo"><div><h1>AK Creative <em>Studio</em> — Admin</h1><div class="sub">Website inquiries</div></div></header>
-
-<section id="loginView" class="card login" style="display:none">
-<h2 style="margin-top:0">Admin login</h2>
-<p class="sub">Sign in with your admin email and password. Inquiries are only visible after login.</p>
-<label for="liEmail">Email</label><input id="liEmail" type="email" autocomplete="username" placeholder="Admin email">
-<label for="liPass">Password</label><input id="liPass" type="password" autocomplete="current-password" placeholder="Password">
-<div class="err" id="liErr"></div>
-<button class="btn" id="loginBtn" style="width:100%;justify-content:center;margin-top:18px">Login</button>
-</section>
-
-<section id="dashView" style="display:none">
-<div class="top"><div class="sub" id="who"></div><button class="btn ghost small" id="logoutBtn">Logout</button></div>
-<div class="stats">
-<div class="stat"><b id="stTotal">0</b><span>Total inquiries</span></div>
-<div class="stat"><b id="stNew">0</b><span>New</span></div>
-<div class="stat"><b id="stContacted">0</b><span>Contacted</span></div>
-<div class="stat"><b id="stConverted">0</b><span>Converted</span></div>
-</div>
-<div class="toolbar">
-<input id="search" type="search" placeholder="Search name, email, company, service...">
-<select id="statusFilter"><option value="">All statuses</option><option>New</option><option>Contacted</option><option>In Discussion</option><option>Converted</option><option>Closed</option></select>
-<button class="btn ghost" id="csvBtn">Export CSV</button>
-</div>
-<div id="list"><div class="empty">Loading inquiries...</div></div>
-</section>
-</div>
+:root{--ivory:#faf8fc;--paper:#fff;--ink:#17131f;--muted:#6b6478;--purple:#5b21b6;--purple2:#7c3aed;--deep:#2a1060;--lav:#ede7fb;--lav2:#f4f0fd;--line:#e7e0f3;--radius:18px;--shadow:0 14px 36px rgba(60,30,130,.10)}
+*{box-sizing:border-box}html,body{margin:0;padding:0}body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(160deg,#f6f2fd,#faf8fc 45%,#f3edfc);color:var(--ink);min-height:100vh}
+a{color:var(--purple)}button{font:inherit;cursor:pointer}img{max-width:100%}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:11px 20px;font-weight:700;background:linear-gradient(135deg,var(--purple2),var(--purple));color:#fff;text-decoration:none;min-height:44px}
+.btn:hover{filter:brightness(1.07)}.btn.ghost{background:var(--lav);color:var(--deep)}.btn.white{background:#fff;color:var(--deep);border:1.5px solid var(--line)}
+.btn.danger{background:#fee2e2;color:#b91c1c}.btn.green{background:linear-gradient(135deg,#22c55e,#15803d)}.btn.small{padding:8px 14px;font-size:13px;min-height:38px}.btn:disabled{opacity:.55;cursor:wait}
+input,select,textarea{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:13px;font:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid #c4b5fd;border-color:var(--purple2)}
+textarea{min-height:84px;resize:vertical}label{display:block;font-size:13px;font-weight:700;margin:14px 0 6px;color:#3d3652}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.04em;background:var(--lav);color:var(--purple)}
+.badge.green{background:#dcfce7;color:#15803d}.badge.amber{background:#fef3c7;color:#b45309}.badge.grey{background:#f1f0f5;color:#5d576e}.badge.red{background:#fee2e2;color:#b91c1c}.badge.blue{background:#dbeafe;color:#1d4ed8}
+.muted{color:var(--muted);font-size:14px}.small{font-size:13px}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login{width:min(430px,100%);text-align:center;padding:34px 28px}
+.login img{width:88px;height:88px;border-radius:50%;object-fit:cover;box-shadow:var(--shadow)}
+.login h1{font-size:24px;margin:14px 0 4px}.login h1 em{color:var(--purple);font-family:Georgia,serif}
+.login form{text-align:left}.login .btn{width:100%;margin-top:18px}
+.err{display:none;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;padding:11px 13px;border-radius:12px;margin-top:14px;font-size:14px}
+.ok{display:none;background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0;padding:11px 13px;border-radius:12px;margin-top:14px;font-size:14px}
+.shell{display:grid;grid-template-columns:258px 1fr;min-height:100vh}
+.sidebar{background:rgba(255,255,255,.94);border-right:1px solid var(--line);padding:20px 14px;position:sticky;top:0;height:100vh;overflow:auto;z-index:40}
+.brand{display:flex;gap:11px;align-items:center;padding:2px 8px 16px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.brand img{width:48px;height:48px;border-radius:50%;object-fit:cover}.brand b{font-size:16px;line-height:1.2;display:block}
+.nav-sec{font-size:11px;font-weight:800;letter-spacing:.13em;color:#9a92ad;text-transform:uppercase;margin:16px 10px 7px}
+.nav-item{display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:0;background:none;padding:11px 12px;border-radius:13px;font-weight:600;color:#453d5c;min-height:44px}
+.nav-item svg{flex:none}.nav-item:hover{background:var(--lav2)}.nav-item.on{background:linear-gradient(135deg,var(--purple2),var(--purple));color:#fff;box-shadow:0 8px 20px rgba(91,33,182,.28)}
+.nav-item .count{margin-left:auto;background:#fee2e2;color:#b91c1c;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:800}
+.nav-item.on .count{background:rgba(255,255,255,.25);color:#fff}
+.main{padding:22px clamp(14px,3vw,34px) 70px;min-width:0}
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.topbar h1{font-size:clamp(22px,3.4vw,30px);margin:0}.topbar h1 em{color:var(--purple);font-family:Georgia,serif}
+.burger{display:none;border:1.5px solid var(--line);background:#fff;border-radius:12px;width:46px;height:46px;font-size:20px}
+.top-actions{margin-left:auto;display:flex;gap:9px;flex-wrap:wrap}
+.scrim{display:none}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:14px;margin-bottom:16px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.stat:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,var(--purple2),#c4b5fd)}
+.stat b{font-size:30px;display:block;line-height:1.1}.stat span{color:var(--muted);font-size:13px;font-weight:600}
+.grid2{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}.grid2>*,.grid-eq>*{min-width:0}.grid-eq{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}.toolbar .grow{flex:1;min-width:180px}.toolbar select{width:auto;min-width:160px}
+.seg{display:inline-flex;background:var(--lav2);border:1px solid var(--line);border-radius:999px;padding:4px}
+.seg button{border:0;background:none;padding:8px 16px;border-radius:999px;font-weight:700;color:#5d576e;min-height:38px}
+.seg button.on{background:#fff;color:var(--purple);box-shadow:0 3px 10px rgba(60,30,130,.14)}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid #f0ebfa;font-size:14px;vertical-align:middle}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:#9a92ad}
+.thumb{width:64px;height:48px;object-fit:cover;border-radius:10px;background:var(--lav)}
+.row-actions{display:flex;gap:7px;flex-wrap:wrap}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.form-grid .full{grid-column:1/-1}
+.switch{display:flex;align-items:center;gap:10px;font-weight:700;margin-top:16px}.switch input{width:22px;height:22px;accent-color:var(--purple)}
+.preview-img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;background:var(--lav)}
+.empty{text-align:center;padding:44px 16px;color:var(--muted)}.empty b{color:var(--ink);display:block;font-size:17px;margin-bottom:5px}
+.folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-bottom:16px}
+.folder{border:1.5px solid var(--line);background:#fff;border-radius:var(--radius);padding:14px;text-align:left;box-shadow:var(--shadow)}
+.folder.on{border-color:var(--purple2);outline:2px solid #ddd0fb}
+.folder .collage{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:5px;height:86px;margin-bottom:11px;overflow:hidden}
+.folder .collage img,.folder .collage i{width:100%;height:100%;min-height:0;object-fit:cover;border-radius:9px;background:var(--lav);display:block}
+.assets{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px}
+.asset{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+.asset img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--lav)}
+.asset .meta{padding:11px 12px}.asset .meta b{font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.progress{height:10px;background:var(--lav);border-radius:99px;overflow:hidden;margin-top:10px;display:none}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--purple2),#a78bfa);transition:width .25s}
+.kanban{display:grid;grid-template-columns:repeat(5,minmax(215px,1fr));gap:13px;overflow-x:auto;padding-bottom:10px}
+.kcol{background:rgba(237,231,251,.55);border:1px solid var(--line);border-radius:var(--radius);padding:12px;min-height:220px}
+.kcol h3{margin:2px 4px 12px;font-size:14px;display:flex;justify-content:space-between}
+.kcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:10px;box-shadow:0 6px 16px rgba(60,30,130,.08)}
+.kcard b{display:block;font-size:14px}.kcard select{padding:8px;margin-top:9px;font-size:13px}
+.inq{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:13px;box-shadow:var(--shadow)}
+.inq-head{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.inq-head b{font-size:17px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 16px;margin:12px 0;font-size:14px}
+.kv span{color:var(--muted);display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.bars{display:grid;gap:11px}.bar-row{display:grid;grid-template-columns:118px 1fr 42px;gap:10px;align-items:center;font-size:13px;font-weight:600}
+.bar-track{height:15px;background:var(--lav2);border-radius:99px;overflow:hidden}.bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--purple2),#a78bfa);min-width:3px}
+.cols{display:flex;align-items:flex-end;gap:8px;height:170px;padding-top:14px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;justify-content:flex-end;font-size:11px;color:var(--muted);font-weight:700}
+.col i{display:block;width:100%;max-width:44px;border-radius:9px 9px 3px 3px;background:linear-gradient(180deg,#a78bfa,var(--purple));min-height:4px}
+.color-row{display:flex;gap:12px;align-items:center}.color-row input[type=color]{width:64px;height:48px;padding:4px;flex:none}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(90px);background:var(--deep);color:#fff;padding:13px 22px;border-radius:999px;font-weight:700;box-shadow:0 16px 40px rgba(0,0,0,.3);transition:.3s;z-index:99;max-width:92vw;text-align:center}
+.toast.show{transform:translateX(-50%)}
+.modal{position:fixed;inset:0;background:rgba(23,12,45,.55);display:none;place-items:center;padding:16px;z-index:80}
+.modal.open{display:grid}.modal-box{background:#fff;border-radius:20px;padding:22px;width:min(700px,100%);max-height:90vh;overflow:auto}
+.mini-preview{border:1.5px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
+.mini-preview .mp-hero{padding:26px;background:linear-gradient(150deg,#f6f2fd,#ede7fb)}
+.mini-preview h3{font-size:26px;margin:6px 0}.mini-preview h3 em{color:var(--purple);font-family:Georgia,serif}
+@media(max-width:1020px){.grid2,.grid-eq{grid-template-columns:1fr}}
+@media(max-width:860px){
+ .shell{grid-template-columns:1fr}.burger{display:block}
+ .sidebar{position:fixed;left:0;top:0;width:272px;transform:translateX(-105%);transition:.28s;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+ .sidebar.open{transform:none}.scrim{display:block;position:fixed;inset:0;background:rgba(23,12,45,.45);z-index:35;opacity:0;pointer-events:none;transition:.25s}
+ .scrim.on{opacity:1;pointer-events:auto}
+ .form-grid{grid-template-columns:1fr}.toolbar select{width:100%}
+ .table-wrap{overflow-x:auto}table{min-width:620px}
+ .top-actions .btn{padding:9px 14px;font-size:13px}
+}
+</style></head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal"><div class="modal-box" id="modalBox"></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-var FIREBASE_CONFIG={"apiKey": "AIzaSyC0-Anyjl6l04eCdJ4DjasQrWzkI8O55MQ", "authDomain": "channel-analyzer-d1bc2.firebaseapp.com", "projectId": "channel-analyzer-d1bc2", "storageBucket": "channel-analyzer-d1bc2.firebasestorage.app", "messagingSenderId": "1082106401856", "appId": "1:1082106401856:web:f2730faff0e02a636cfba5"};
-var DEMO=new URLSearchParams(location.search).get("demo")==="1";
-var db=null,auth=null,items=[];
+"use strict";
+var DEMO=new URLSearchParams(location.search).has("demo");
+var CATS=["UGC Ads","AI Product Ads","Beauty Advertisements","Product Commercials","CGI Advertisements","Website Design","E-commerce Websites","Video Editing"];
 var STATUSES=["New","Contacted","In Discussion","Converted","Closed"];
-function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
-function fmtDate(v){try{var d=v&&v.toDate?v.toDate():new Date(v);return isNaN(d)?"":d.toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"});}catch(e){return"";}}
-function show(view){document.getElementById("loginView").style.display=view==="login"?"block":"none";document.getElementById("dashView").style.display=view==="dash"?"block":"none";}
-function filtered(){
- var q=document.getElementById("search").value.trim().toLowerCase(),st=document.getElementById("statusFilter").value;
- return items.filter(function(x){
-  if(st&&(x.status||"New")!==st)return false;
-  if(!q)return true;
-  return [x.name,x.email,x.company,x.country,x.service,x.budget,x.description].join(" ").toLowerCase().indexOf(q)>-1;
+var NAV=[
+ ["main","Main Menu"],
+ ["overview","Dashboard","M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"],
+ ["projects","Projects / Portfolio","M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"],
+ ["services","Services","M4 7h16v13H4zM9 7V5a3 3 0 0 1 6 0v2"],
+ ["media","Media Library","M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4M9 9h.01"],
+ ["inquiries","Inquiries / Leads","M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"],
+ ["testimonials","Testimonials","M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9 6.6 19.8l1.1-6.1L3.2 9.4l6.1-.8z"],
+ ["content","Website Content","M6 3h9l4 4v14H6zM9 12h7M9 16h7"],
+ ["analytics","Analytics","M4 20V10M10 20V4M16 20v-8M22 20H2"],
+ ["config","Configuration"],
+ ["branding","Branding & Design","M12 3a9 9 0 1 0 0 18c1.4 0 2-1 1.4-2.2-.5-1 .3-2.3 1.6-2.3H18a3 3 0 0 0 3-3c0-5-4-7.5-9-7.5zM7.5 10h.01M12 7.5h.01M16.5 10h.01"],
+ ["seo","SEO Settings","M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM20 20l-4-4"],
+ ["users","Admin Users","M16 19a4 4 0 0 0-8 0M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM19 19a3.5 3.5 0 0 0-3-3.4M17 4.6a3.5 3.5 0 0 1 0 6.8"],
+ ["activity","Activity Logs","M4 6h16M4 12h16M4 18h10"],
+ ["backup","Backup & Restore","M12 4v11M7 10l5 5 5-5M4 20h16"],
+ ["settings","General Settings","M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"]
+];
+var TITLES={overview:"Dashboard <em>Overview</em>",projects:"Projects / <em>Portfolio</em>",editor:"Project <em>Editor</em>",services:"Services <em>Management</em>",media:"Media <em>Library</em>",inquiries:"Inquiries / <em>Leads</em>",testimonials:"Testimonials",content:"Website <em>Content</em>",branding:"Branding &amp; <em>Design</em>",seo:"SEO <em>Settings</em>",analytics:"Website <em>Analytics</em>",users:"Admin <em>Users</em>",activity:"Activity <em>Logs</em>",backup:"Backup &amp; <em>Restore</em>",settings:"General <em>Settings</em>"};
+var DB={projects:[],services:[],testimonials:[],media:[],inquiries:[],activity:[],content:{},settings:{}};
+var page="overview",user=null,auth=null,db=null,editingProject=null,inqView="list",mediaFolder="All",contentTab="home",svcEdit=null,testiEdit=null;
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function $(id){return document.getElementById(id)}
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},3400)}
+function fmtDate(v){var d=v&&v.toDate?v.toDate():new Date(v||Date.now());return isNaN(d)?"":d.toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"})}
+function uid(p){return (p||"id")+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function statusBadge(s){var m={New:"red",Contacted:"amber","In Discussion":"blue",Converted:"green",Closed:"grey",published:"green",draft:"grey"};return '<span class="badge '+(m[s]||"")+'">'+esc(s)+"</span>"}
+function icon(d){return '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>'}
+</script>
+<script>
+/* ---------- defaults / demo ---------- */
+var DEFAULT_CONTENT={heroEyebrow:"Creative Digital Agency",heroTitle:"Creative that moves brands forward.",heroCopy:"We craft stunning visuals, high-converting ads and modern websites to help brands grow worldwide.",heroCta:"Explore Our Work",workTitle:"Projects We're Proud Of.",workCopy:"Real results. Creative solutions. A portfolio built on quality.",servicesTitle:"Services built to sell, not just to look good.",aboutTitle:"A creative studio with a global mindset.",aboutCopy:"AK Creative Studio is a worldwide creative and digital agency. We bring advertising, film craft and web development together under one roof, so your brand tells one powerful story everywhere it appears.",contactTitle:"Tell us about your project.",contactCopy:"Share a few details and we will reply with honest next steps — scope, timeline and what we would create for your brand.",footerCopy:"A worldwide creative and digital agency crafting ads, films and websites that move brands forward."};
+var DEFAULT_SETTINGS={siteName:"AK Creative Studio",businessEmail:"akeditoroficial@gmail.com",whatsapp:"923350494240",instagram:"https://www.instagram.com/akcreativestudio786",logoUrl:"logo.jpg",accent:"#7c3aed",brandColor:"#5b21b6",textColor:"#17131f",bgColor:"#faf8fc",seoTitle:"AK Creative Studio — Creative that moves brands forward",seoDescription:"UGC & AI video ads, product commercials, CGI advertisements, website development and online stores for brands worldwide.",ogImage:"https://akstartose.github.io/ak-creative-studio/og-image.jpg",maintenance:false,maintenanceNote:""};
+function demoImg(c1,c2,label){var svg="<svg xmlns='http://www.w3.org/2000/svg' width='800' height='600'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='"+c1+"'/><stop offset='1' stop-color='"+c2+"'/></linearGradient></defs><rect width='800' height='600' fill='url(#g)'/><circle cx='640' cy='130' r='150' fill='rgba(255,255,255,.25)'/><text x='48' y='520' font-family='Georgia' font-size='54' fill='white'>"+label+"</text></svg>";return "data:image/svg+xml;utf8,"+encodeURIComponent(svg)}
+function loadDemo(){
+ DB.projects=[
+  {id:"demo-p1",title:"Beauty Brand — Serum Launch",category:"Beauty Advertisements",cover:demoImg("#c4b5fd","#5b21b6","Serum"),description:"Editorial launch visual for a skincare serum.",services:["AI Product Ad","Art Direction"],status:"published",featured:true,concept:true,order:1,videoUrl:"",gallery:[],seoTitle:"",seoDescription:"",updatedAt:Date.now()-864e5},
+  {id:"demo-p2",title:"Perfume Brand — Product Ad",category:"Product Commercials",cover:demoImg("#f59e0b","#451a03","Perfume"),description:"Cinematic fragrance commercial concept.",services:["Product Commercial"],status:"published",featured:false,concept:true,order:2,videoUrl:"",gallery:[],updatedAt:Date.now()-2*864e5},
+  {id:"demo-p3",title:"New CGI Campaign (draft)",category:"CGI Advertisements",cover:demoImg("#ec4899","#4c1d95","CGI"),description:"Work in progress.",services:["CGI Advertisement"],status:"draft",featured:false,concept:true,order:3,videoUrl:"",gallery:[],updatedAt:Date.now()-36e5}];
+ DB.services=[{id:"demo-s1",title:"UGC Video Ads",image:demoImg("#a78bfa","#5b21b6","UGC"),description:"Creator-style ads that feel native to the feed.",points:["Hook-first scripts","Creator direction"],status:"published",order:1},
+  {id:"demo-s2",title:"Website Development",image:demoImg("#93c5fd","#312e81","Web"),description:"Modern, fast websites for every device.",points:["Custom design","SEO-ready"],status:"published",order:2}];
+ DB.testimonials=[{id:"demo-t1",name:"Sample Client (TEST)",company:"Demo Brand",quote:"This is labelled demo data for layout checking only.",status:"draft",order:1}];
+ DB.media=[{id:"demo-m1",name:"serum-hero.jpg",folder:"Beauty",dataUrl:demoImg("#c4b5fd","#5b21b6","Serum"),size:184000,createdAt:Date.now()-864e5},
+  {id:"demo-m2",name:"perfume-still.jpg",folder:"Product Ads",dataUrl:demoImg("#f59e0b","#451a03","Perfume"),size:221000,createdAt:Date.now()-2*864e5},
+  {id:"demo-m3",name:"cgi-lipstick.jpg",folder:"Beauty",dataUrl:demoImg("#ec4899","#4c1d95","CGI"),size:196000,createdAt:Date.now()-3*864e5}];
+ var now=Date.now();
+ DB.inquiries=[
+  {id:"demo-i1",name:"Ayesha Khan (TEST)",email:"ayesha@example.com",company:"Glow Skin",country:"Pakistan",service:"UGC Video Ads",budget:"$250 – $500",description:"We need three UGC ads for our serum launch next month.",reference:"",status:"New",note:"",at:now-36e5,createdAt:new Date(now-36e5).toISOString()},
+  {id:"demo-i2",name:"Omar Farooq (TEST)",email:"omar@example.com",company:"OF Store",country:"UAE",service:"E-commerce Stores",budget:"$500 – $1,000",description:"Online store for watches with global checkout.",reference:"",status:"Contacted",note:"Sent portfolio link.",at:now-2*864e5,createdAt:new Date(now-2*864e5).toISOString()},
+  {id:"demo-i3",name:"Sara Lee (TEST)",email:"sara@example.com",company:"Lee Beauty",country:"USA",service:"AI Product Advertisements",budget:"$1,000+",description:"AI product visuals for a lipstick range.",reference:"",status:"Converted",note:"",at:now-9*864e5,createdAt:new Date(now-9*864e5).toISOString()},
+  {id:"demo-i4",name:"Bilal Ahmed (TEST)",email:"bilal@example.com",company:"",country:"Pakistan",service:"Professional Video Editing",budget:"Under $250",description:"Edit 10 short product videos.",reference:"",status:"In Discussion",note:"",at:now-20*864e5,createdAt:new Date(now-20*864e5).toISOString()}];
+ DB.activity=[{id:"demo-a1",action:"Published project",detail:"Beauty Brand — Serum Launch",at:now-864e5,by:"demo@akcreative.studio"},
+  {id:"demo-a2",action:"Inquiry status changed",detail:"Omar Farooq → Contacted",at:now-2*864e5,by:"demo@akcreative.studio"}];
+ DB.content=Object.assign({},DEFAULT_CONTENT);DB.settings=Object.assign({},DEFAULT_SETTINGS);
+ user={email:"demo@akcreative.studio (TEST demo)"};
+}
+/* ---------- data layer ---------- */
+var COLLS={projects:"akcs_projects",services:"akcs_services",testimonials:"akcs_testimonials",media:"akcs_media",inquiries:"akcs_inquiries",activity:"akcs_activity"};
+function clean(o){var r={};Object.keys(o).forEach(function(k){if(k!=="id"&&o[k]!==undefined)r[k]=o[k]});return r}
+function saveDoc(kind,id,data){
+ data.updatedAt=Date.now();
+ if(DEMO){var arr=DB[kind];var i=arr.findIndex(function(x){return x.id===id});var rec=Object.assign({},data,{id:id});if(i>-1)arr[i]=rec;else arr.push(rec);return Promise.resolve(rec)}
+ return db.collection(COLLS[kind]).doc(id).set(clean(data),{merge:true});
+}
+function deleteDoc(kind,id){
+ if(DEMO){DB[kind]=DB[kind].filter(function(x){return x.id!==id});return Promise.resolve()}
+ return db.collection(COLLS[kind]).doc(id).delete();
+}
+function saveSingleton(coll,docId,data){
+ if(DEMO){if(coll==="akcs_content")DB.content=Object.assign({},DB.content,data);else DB.settings=Object.assign({},DB.settings,data);return Promise.resolve()}
+ return db.collection(coll).doc(docId).set(Object.assign({},data,{updatedAt:Date.now()}),{merge:true});
+}
+function logActivity(action,detail){
+ var rec={action:action,detail:detail||"",at:Date.now(),by:user?user.email:""};
+ if(DEMO){DB.activity.unshift(Object.assign({id:uid("act")},rec));return Promise.resolve()}
+ return db.collection("akcs_activity").add(rec).catch(function(){});
+}
+function loadAll(){
+ if(DEMO)return Promise.resolve();
+ var jobs=Object.keys(COLLS).map(function(kind){
+  return db.collection(COLLS[kind]).get().then(function(snap){
+   DB[kind]=snap.docs.map(function(d){return Object.assign({id:d.id},d.data())});
+  }).catch(function(e){console.warn(kind,e);DB[kind]=[]});
+ });
+ jobs.push(db.collection("akcs_content").doc("home").get().then(function(d){DB.content=Object.assign({},DEFAULT_CONTENT,d.exists?d.data():{})}).catch(function(){DB.content=Object.assign({},DEFAULT_CONTENT)}));
+ jobs.push(db.collection("akcs_settings").doc("site").get().then(function(d){DB.settings=Object.assign({},DEFAULT_SETTINGS,d.exists?d.data():{})}).catch(function(){DB.settings=Object.assign({},DEFAULT_SETTINGS)}));
+ return Promise.all(jobs).then(function(){
+  ["projects","services","testimonials"].forEach(function(k){DB[k].sort(function(a,b){return (a.order||99)-(b.order||99)})});
+  DB.inquiries.sort(function(a,b){return (b.at||0)-(a.at||0)});
+  DB.activity.sort(function(a,b){return (b.at||0)-(a.at||0)});
+  DB.media.sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0)});
  });
 }
-function render(){
- document.getElementById("stTotal").textContent=items.length;
- document.getElementById("stNew").textContent=items.filter(function(x){return(x.status||"New")==="New";}).length;
- document.getElementById("stContacted").textContent=items.filter(function(x){return x.status==="Contacted";}).length;
- document.getElementById("stConverted").textContent=items.filter(function(x){return x.status==="Converted";}).length;
- var list=filtered(),el=document.getElementById("list");
- if(!list.length){el.innerHTML='<div class="card empty">No inquiries yet. New website inquiries will appear here.</div>';return;}
- el.innerHTML=list.map(function(x){
-  var opts=STATUSES.map(function(s){return '<option'+(s===(x.status||"New")?" selected":"")+'>'+s+'</option>';}).join("");
-  return '<article class="inq"><div class="top"><h3>'+esc(x.name)+'</h3><span class="badge '+esc(x.status||"New")+'">'+esc(x.status||"New")+'</span></div>'
-  +'<div class="meta">'+esc(fmtDate(x.createdAt))+'<br>Email: <a href="mailto:'+esc(x.email)+'">'+esc(x.email)+'</a>'
-  +(x.company?'<br>Company / Brand: '+esc(x.company):"")
-  +'<br>Country: '+esc(x.country)+'<br>Service: <b>'+esc(x.service)+'</b>'
-  +(x.budget?'<br>Budget: '+esc(x.budget):"")
-  +(x.reference?'<br>References: '+esc(x.reference):"")+'</div>'
-  +'<div class="desc">'+esc(x.description)+'</div>'
-  +'<div class="row"><select data-status="'+x._id+'" aria-label="Status">'+opts+'</select>'
-  +'<textarea data-note="'+x._id+'" placeholder="Private note (only you see this)">'+esc(x.note||"")+'</textarea>'
-  +'<div style="display:flex;flex-direction:column;gap:8px"><button class="btn small" data-save="'+x._id+'">Save note</button>'
-  +'<button class="btn danger small" data-del="'+x._id+'">Delete</button></div></div></article>';
- }).join("");
- el.querySelectorAll("[data-status]").forEach(function(sel){sel.addEventListener("change",function(){
-   update(sel.getAttribute("data-status"),{status:sel.value});
- });});
- el.querySelectorAll("[data-save]").forEach(function(btn){btn.addEventListener("click",function(){
-   var id=btn.getAttribute("data-save"),ta=el.querySelector('[data-note="'+id+'"]');
-   update(id,{note:ta.value});btn.textContent="Saved ✓";setTimeout(function(){btn.textContent="Save note";},1500);
- });});
- el.querySelectorAll("[data-del]").forEach(function(btn){btn.addEventListener("click",function(){
-   if(!confirm("Delete this inquiry permanently?"))return;
-   var id=btn.getAttribute("data-del");
-   if(DEMO){items=items.filter(function(x){return x._id!==id;});render();return;}
-   db.collection("akcs_inquiries").doc(id).delete();
- });});
+/* ---------- image compression ---------- */
+function compressImage(file,maxDim,quality){
+ return new Promise(function(resolve,reject){
+  var img=new Image(),url=URL.createObjectURL(file);
+  img.onload=function(){
+   var scale=Math.min(1,(maxDim||1200)/Math.max(img.width,img.height));
+   var c=document.createElement("canvas");c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+   c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+   var q=quality||0.8,out=c.toDataURL("image/jpeg",q);
+   while(out.length>720000&&q>0.35){q-=0.12;out=c.toDataURL("image/jpeg",q)}
+   resolve(out);
+  };
+  img.onerror=reject;img.src=url;
+ });
 }
-function update(id,patch){
- if(DEMO){items.forEach(function(x){if(x._id===id)Object.assign(x,patch);});render();return;}
- db.collection("akcs_inquiries").doc(id).update(patch).catch(function(e){alert("Could not save: "+e.message);});
+function compressDataUrl(dataUrl){
+ return new Promise(function(resolve){
+  if(!dataUrl||dataUrl.length<720000)return resolve(dataUrl);
+  var img=new Image();img.onload=function(){
+   var scale=Math.min(1,1200/Math.max(img.width,img.height));
+   var c=document.createElement("canvas");c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+   c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+   var q=0.8,out=c.toDataURL("image/jpeg",q);
+   while(out.length>720000&&q>0.35){q-=0.12;out=c.toDataURL("image/jpeg",q)}
+   resolve(out);
+  };img.onerror=function(){resolve(dataUrl)};img.src=dataUrl;
+ });
 }
-document.getElementById("search").addEventListener("input",render);
-document.getElementById("statusFilter").addEventListener("change",render);
-document.getElementById("csvBtn").addEventListener("click",function(){
- var rows=[["Date","Name","Email","Company","Country","Service","Budget","Description","References","Status","Note"]];
- filtered().forEach(function(x){rows.push([fmtDate(x.createdAt),x.name,x.email,x.company||"",x.country,x.service,x.budget||"",x.description,x.reference||"",x.status||"New",x.note||""]);});
- var csv=rows.map(function(r){return r.map(function(c){return '"'+String(c==null?"":c).replace(/"/g,'""')+'"';}).join(",");}).join("\n");
- var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="akcs-inquiries.csv";a.click();URL.revokeObjectURL(a.href);
-});
-document.getElementById("loginBtn").addEventListener("click",function(){
- var email=document.getElementById("liEmail").value.trim(),pass=document.getElementById("liPass").value,err=document.getElementById("liErr");
- err.style.display="none";
- auth.signInWithEmailAndPassword(email,pass).catch(function(){err.textContent="Login failed — wrong email or password.";err.style.display="block";});
-});
-document.getElementById("liPass").addEventListener("keydown",function(e){if(e.key==="Enter")document.getElementById("loginBtn").click();});
-document.getElementById("logoutBtn").addEventListener("click",function(){if(DEMO){location.href="admin.html";}else{auth.signOut();}});
-
-if(DEMO){
- show("dash");document.getElementById("who").textContent="Demo preview (sample data)";
- items=[
-  {_id:"demo1",name:"TEST — Sample Client",email:"client@example.com",company:"Glow Brand",country:"United States",service:"UGC Video Ads",budget:"$500 – $1,000",description:"We need a UGC ad for our new skincare product launch next month.",reference:"https://example.com/product",status:"New",note:"",createdAt:new Date()},
-  {_id:"demo2",name:"TEST — Second Client",email:"hello@example.co.uk",company:"",country:"United Kingdom",service:"Website Development",budget:"Not sure yet",description:"Looking for a premium website for our clothing brand with online store.",reference:"",status:"Contacted",note:"Replied by email.",createdAt:new Date(Date.now()-86400000)}
- ];render();
-}else{
- try{
-  firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore();auth=firebase.auth();
-  auth.onAuthStateChanged(function(user){
-   if(user){
-    show("dash");document.getElementById("who").textContent="Signed in as "+user.email;
-    db.collection("akcs_inquiries").orderBy("createdAt","desc").onSnapshot(function(snap){
-      items=snap.docs.map(function(d){return Object.assign({_id:d.id},d.data());});render();
-    },function(e){document.getElementById("list").innerHTML='<div class="card empty">Could not load inquiries: '+esc(e.message)+'</div>';});
-   }else{show("login");}
+/* ---------- shell ---------- */
+function renderLogin(msg){
+ $("app").innerHTML='<div class="login-wrap"><div class="card login"><img src="logo.jpg" alt="AK Creative Studio logo">'
+ +'<h1>AK Creative <em>Studio</em></h1><p class="muted">Admin login<br>Sign in with your admin email and password.<br>Dashboard data is only visible after login.</p>'
+ +'<form id="loginForm"><label>Email</label><input id="li-email" type="email" required autocomplete="username" placeholder="you@example.com">'
+ +'<label>Password</label><input id="li-pass" type="password" required autocomplete="current-password" placeholder="Your password">'
+ +'<button class="btn" type="submit" id="li-btn">Sign In</button><div class="err" id="li-err"></div></form>'
+ +'<p class="small muted" style="margin-top:16px"><a href="index.html">← Back to website</a></p></div></div>';
+ if(msg){var e=$("li-err");e.textContent=msg;e.style.display="block"}
+ $("loginForm").addEventListener("submit",function(ev){
+  ev.preventDefault();var b=$("li-btn");b.disabled=true;b.textContent="Signing in…";
+  if(!auth){b.disabled=false;b.textContent="Sign In";var e0=$("li-err");e0.textContent="Could not connect. Check your internet and refresh.";e0.style.display="block";return}
+  auth.signInWithEmailAndPassword($("li-email").value.trim(),$("li-pass").value).catch(function(){
+   b.disabled=false;b.textContent="Sign In";var e=$("li-err");e.textContent="Login failed — wrong email or password.";e.style.display="block";
   });
- }catch(e){show("login");}
+ });
 }
-</script></body></html>
+function navHtml(){
+ var newCount=DB.inquiries.filter(function(i){return i.status==="New"}).length;
+ return NAV.map(function(n){
+  if(n.length===2)return '<div class="nav-sec">'+esc(n[1])+"</div>";
+  var active=(page===n[0]||(page==="editor"&&n[0]==="projects"))?" on":"";
+  var badge=n[0]==="inquiries"&&newCount?'<span class="count">'+newCount+"</span>":"";
+  return '<button class="nav-item'+active+'" data-nav="'+n[0]+'">'+icon(n[2])+esc(n[1])+badge+"</button>";
+ }).join("");
+}
+function renderShell(){
+ var logo=(DB.settings&&DB.settings.logoUrl)||"logo.jpg";
+ $("app").innerHTML='<div class="scrim" id="scrim"></div><div class="shell">'
+ +'<aside class="sidebar" id="sidebar"><div class="brand"><img src="'+esc(logo)+'" alt=""><div><b>AK Creative Studio</b><span class="badge green">ADMIN</span>'+(DEMO?' <span class="badge amber">TEST DEMO</span>':"")+'</div></div>'
+ +navHtml()
+ +'<div class="nav-sec">Account</div>'
+ +'<a class="nav-item" href="index.html" target="_blank" rel="noopener" style="text-decoration:none">'+icon("M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z")+'View Live Website</a>'
+ +(DEMO?"":'<button class="nav-item" id="logoutBtn">'+icon("M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9")+"Logout</button>")
+ +'<p class="small muted" style="padding:12px 10px 0">'+esc(user?user.email:"")+"</p></aside>"
+ +'<main class="main"><div class="topbar"><button class="burger" id="burger" aria-label="Open menu">☰</button><h1>'+(TITLES[page]||"Admin")+'</h1><div class="top-actions" id="topActions"></div></div><div id="page"></div></main></div>';
+ document.querySelectorAll("[data-nav]").forEach(function(b){b.addEventListener("click",function(){go(b.getAttribute("data-nav"))})});
+ $("burger").addEventListener("click",function(){$("sidebar").classList.add("open");$("scrim").classList.add("on")});
+ $("scrim").addEventListener("click",closeSidebar);
+ var lo=$("logoutBtn");if(lo)lo.addEventListener("click",function(){auth.signOut()});
+ renderPage();
+}
+function closeSidebar(){var s=$("sidebar");if(s)s.classList.remove("open");var sc=$("scrim");if(sc)sc.classList.remove("on")}
+function go(p){page=p;closeSidebar();renderShell();window.scrollTo(0,0)}
+function refresh(){return loadAll().then(renderShell)}
+function statCards(list){return '<div class="stats">'+list.map(function(s){return '<div class="stat"><b>'+esc(s[0])+"</b><span>"+esc(s[1])+"</span></div>"}).join("")+"</div>"}
+function barsHtml(pairs){
+ var max=Math.max.apply(null,pairs.map(function(p){return p[1]}).concat([1]));
+ return '<div class="bars">'+pairs.map(function(p){return '<div class="bar-row"><span>'+esc(p[0])+'</span><div class="bar-track"><div class="bar-fill" style="width:'+Math.round(p[1]/max*100)+'%"></div></div><span>'+p[1]+"</span></div>"}).join("")+"</div>";
+}
+function renderPage(){
+ var fn={overview:pgOverview,projects:pgProjects,editor:pgEditor,services:pgServices,media:pgMedia,inquiries:pgInquiries,testimonials:pgTestimonials,content:pgContent,branding:pgBranding,seo:pgSeo,analytics:pgAnalytics,users:pgUsers,activity:pgActivity,backup:pgBackup,settings:pgSettings}[page];
+ if(fn)fn();
+}
+</script>
+<script>
+/* ---------- overview ---------- */
+function pgOverview(){
+ var pub=DB.projects.filter(function(p){return p.status==="published"}).length;
+ var draft=DB.projects.length-pub;
+ var newInq=DB.inquiries.filter(function(i){return i.status==="New"}).length;
+ $("topActions").innerHTML='<button class="btn ghost" id="seedBtn">Import current website content</button><button class="btn" id="addProjBtn">+ Add Project</button>';
+ $("addProjBtn").onclick=function(){editingProject=null;go("editor")};
+ $("seedBtn").onclick=seedImport;
+ var recent=DB.projects.slice().sort(function(a,b){return (b.updatedAt||0)-(a.updatedAt||0)}).slice(0,5);
+ var latest=DB.inquiries.slice(0,5);
+ $("page").innerHTML=
+  statCards([[DB.projects.length,"Total Projects"],[pub,"Published Projects"],[draft,"Draft Projects"],[newInq,"New Inquiries"],[DB.inquiries.length,"Total Inquiries"],[DB.services.filter(function(s){return s.status==="published"}).length,"Published Services"],[DB.media.length,"Media Files"],[DB.testimonials.filter(function(t){return t.status==="published"}).length,"Published Testimonials"]])
+  +'<div class="grid2"><div class="card"><h3 style="margin-top:0">Latest Inquiries</h3>'
+  +(latest.length?latest.map(function(i){return '<div style="display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #f0ebfa"><div style="flex:1;min-width:0"><b>'+esc(i.name)+'</b><div class="muted small">'+esc(i.service)+" · "+esc(i.country)+" · "+fmtDate(i.at||i.createdAt)+"</div></div>"+statusBadge(i.status)+"</div>"}).join(""):'<p class="muted">No inquiries yet. New website inquiries will appear here.</p>')
+  +'<button class="btn ghost small" style="margin-top:14px" onclick="go(\'inquiries\')">Open Inquiries</button></div>'
+  +'<div class="card"><h3 style="margin-top:0">Recent Activity</h3>'
+  +(DB.activity.length?DB.activity.slice(0,7).map(function(a){return '<div style="padding:9px 0;border-bottom:1px solid #f0ebfa"><b class="small">'+esc(a.action)+'</b><div class="muted small">'+esc(a.detail)+" · "+fmtDate(a.at)+"</div></div>"}).join(""):'<p class="muted">No admin activity recorded yet.</p>')
+  +"</div></div>"
+  +'<div class="card" style="margin-top:16px"><h3 style="margin-top:0">Recent Projects</h3>'
+  +(recent.length?'<div class="table-wrap"><table><tr><th></th><th>Project</th><th>Category</th><th>Status</th><th>Updated</th></tr>'
+    +recent.map(function(p){return "<tr><td>"+(p.cover?'<img class="thumb" src="'+esc(p.cover)+'">':"")+"</td><td><b>"+esc(p.title)+"</b>"+(p.concept?' <span class="badge">Concept</span>':"")+"</td><td>"+esc(p.category)+"</td><td>"+statusBadge(p.status)+"</td><td>"+fmtDate(p.updatedAt)+"</td></tr>"}).join("")+"</table></div>"
+    :'<p class="muted">No projects in the database yet. Tap <b>Import current website content</b> once to copy the current website projects and services here, then edit them.</p>')
+  +'</div><div class="card" style="margin-top:16px"><h3 style="margin-top:0">Website Traffic</h3><p class="muted">Visitor traffic is measured by Google Analytics (connected to the live website). Inquiry numbers above are real database counts.</p><a class="btn ghost" href="https://analytics.google.com" target="_blank" rel="noopener">Open Google Analytics</a></div>';
+}
+/* ---------- seed import ---------- */
+function extractArray(html,name){
+ var i=html.indexOf("var "+name+"=[");if(i<0)return [];
+ var start=html.indexOf("[",i),depth=0,inStr=false,escCh=false;
+ for(var j=start;j<html.length;j++){var c=html[j];
+  if(inStr){if(escCh)escCh=false;else if(c==="\\")escCh=true;else if(c==='"')inStr=false;continue}
+  if(c==='"')inStr=true;else if(c==="[")depth++;else if(c==="]"){depth--;if(depth===0)return Function("return "+html.slice(start,j+1))()}
+ }
+ return [];
+}
+function seedImport(){
+ if(!confirm("Import the current website projects, services, content and settings into the database? Existing items with the same import IDs will be updated."))return;
+ var btn=$("seedBtn");btn.disabled=true;btn.textContent="Importing…";
+ fetch("index.html",{cache:"no-store"}).then(function(r){return r.text()}).then(function(html){
+  var projects=extractArray(html,"PROJECTS"),services=extractArray(html,"SERVICES");
+  var chain=Promise.resolve();
+  projects.forEach(function(p,idx){chain=chain.then(function(){return compressDataUrl(p.img).then(function(img){
+   return saveDoc("projects","seed-"+p.id,{title:p.title,category:p.cat,cover:img,alt:p.alt||"",description:p.desc,services:p.services||[],gallery:[],videoUrl:"",featured:idx<4,concept:true,status:"published",order:idx+1,seoTitle:"",seoDescription:""});
+  })})});
+  services.forEach(function(s,idx){chain=chain.then(function(){return compressDataUrl(s.img).then(function(img){
+   return saveDoc("services","seed-svc-"+(idx+1),{title:s.title,image:img,alt:s.alt||"",description:s.desc,points:s.points||[],status:"published",order:idx+1});
+  })})});
+  chain=chain.then(function(){return saveSingleton("akcs_content","home",DEFAULT_CONTENT)});
+  chain=chain.then(function(){return saveSingleton("akcs_settings","site",DEFAULT_SETTINGS)});
+  return chain.then(function(){return logActivity("Imported website content",projects.length+" projects, "+services.length+" services")});
+ }).then(function(){toast("Website content imported ✓");return refresh()})
+ .catch(function(e){console.error(e);toast("Import failed — check connection and rules");btn.disabled=false;btn.textContent="Import current website content"});
+}
+/* ---------- projects ---------- */
+function pgProjects(){
+ $("topActions").innerHTML='<button class="btn" id="addProjBtn">+ Add Project</button>';
+ $("addProjBtn").onclick=function(){editingProject=null;go("editor")};
+ $("page").innerHTML='<div class="toolbar"><input class="grow" id="projSearch" placeholder="Search projects…">'
+  +'<select id="projFilter"><option value="">All statuses</option><option value="published">Published</option><option value="draft">Draft</option></select></div>'
+  +'<div class="card" style="padding:8px 14px"><div class="table-wrap"><table><thead><tr><th></th><th>Project</th><th>Category</th><th>Status</th><th>Featured</th><th>Order</th><th>Actions</th></tr></thead><tbody id="projRows"></tbody></table></div><div id="projEmpty"></div></div>';
+ function draw(){
+  var q=$("projSearch").value.toLowerCase(),f=$("projFilter").value;
+  var list=DB.projects.filter(function(p){return(!f||p.status===f)&&(!q||(p.title+" "+p.category).toLowerCase().indexOf(q)>-1)});
+  $("projRows").innerHTML=list.map(function(p){
+   return "<tr><td>"+(p.cover?'<img class="thumb" src="'+esc(p.cover)+'">':"")+"</td><td><b>"+esc(p.title)+"</b>"+(p.concept?' <span class="badge">Concept</span>':"")+'</td><td>'+esc(p.category)+"</td><td>"+statusBadge(p.status)+"</td><td>"+(p.featured?"★ Yes":"—")+"</td><td>"+esc(p.order||"")+'</td><td><div class="row-actions">'
+   +'<button class="btn ghost small" data-edit="'+p.id+'">Edit</button>'
+   +'<button class="btn white small" data-dup="'+p.id+'">Duplicate</button>'
+   +'<button class="btn white small" data-toggle="'+p.id+'">'+(p.status==="published"?"Unpublish":"Publish")+"</button>"
+   +'<button class="btn danger small" data-del="'+p.id+'">Delete</button></div></td></tr>';
+  }).join("");
+  $("projEmpty").innerHTML=list.length?"":'<div class="empty"><b>No projects found</b>Add a project, or import the current website content from the Dashboard.</div>';
+  bindProjActions(draw);
+ }
+ $("projSearch").oninput=draw;$("projFilter").onchange=draw;draw();
+}
+function bindProjActions(redraw){
+ document.querySelectorAll("[data-edit]").forEach(function(b){b.onclick=function(){editingProject=DB.projects.find(function(p){return p.id===b.getAttribute("data-edit")});go("editor")}});
+ document.querySelectorAll("[data-dup]").forEach(function(b){b.onclick=function(){
+  var p=DB.projects.find(function(x){return x.id===b.getAttribute("data-dup")});var copy=Object.assign({},p,{title:p.title+" (Copy)",status:"draft",order:(p.order||99)+1});
+  saveDoc("projects",uid("proj"),copy).then(function(){logActivity("Duplicated project",p.title);toast("Project duplicated as draft");refresh()});
+ }});
+ document.querySelectorAll("[data-toggle]").forEach(function(b){b.onclick=function(){
+  var p=DB.projects.find(function(x){return x.id===b.getAttribute("data-toggle")});p.status=p.status==="published"?"draft":"published";
+  saveDoc("projects",p.id,p).then(function(){logActivity(p.status==="published"?"Published project":"Unpublished project",p.title);toast("Project "+p.status);refresh()});
+ }});
+ document.querySelectorAll("[data-del]").forEach(function(b){b.onclick=function(){
+  var p=DB.projects.find(function(x){return x.id===b.getAttribute("data-del")});
+  if(!confirm('Delete "'+p.title+'" permanently?'))return;
+  deleteDoc("projects",p.id).then(function(){logActivity("Deleted project",p.title);toast("Project deleted");refresh()});
+ }});
+}
+/* ---------- project editor ---------- */
+function pgEditor(){
+ var p=editingProject||{title:"",category:CATS[0],description:"",cover:"",alt:"",videoUrl:"",gallery:[],services:[],featured:false,concept:false,status:"draft",order:DB.projects.length+1,seoTitle:"",seoDescription:""};
+ $("topActions").innerHTML='<button class="btn white" onclick="go(\'projects\')">← Projects</button>';
+ $("page").innerHTML='<div class="grid2"><div class="card"><h3 style="margin-top:0">'+(editingProject?"Edit Project":"Add Project")+'</h3><form id="projForm"><div class="form-grid">'
+  +'<div class="full"><label>Project title *</label><input id="pf-title" required value="'+esc(p.title)+'"></div>'
+  +'<div><label>Category</label><select id="pf-cat">'+CATS.map(function(c){return '<option'+(c===p.category?" selected":"")+">"+esc(c)+"</option>"}).join("")+"</select></div>"
+  +'<div><label>Display order</label><input id="pf-order" type="number" value="'+esc(p.order||1)+'"></div>'
+  +'<div class="full"><label>Description</label><textarea id="pf-desc">'+esc(p.description)+"</textarea></div>"
+  +'<div class="full"><label>Services used (comma separated)</label><input id="pf-services" value="'+esc((p.services||[]).join(", "))+'"></div>'
+  +'<div class="full"><label>Cover image</label><img class="preview-img" id="pf-cover-prev" src="'+esc(p.cover||"")+'" alt="" onerror="this.style.display=\'none\'">'
+  +'<input type="file" id="pf-cover-file" accept="image/*" style="margin-top:10px">'
+  +'<div class="row-actions" style="margin-top:9px"><button type="button" class="btn ghost small" id="pf-pick-media">Choose from Media Library</button></div>'
+  +'<label>…or cover image URL</label><input id="pf-cover" value="'+esc(p.cover&&p.cover.indexOf("data:")!==0?p.cover:"")+'" placeholder="https://…"></div>'
+  +'<div class="full"><label>Image alt text</label><input id="pf-alt" value="'+esc(p.alt||"")+'"></div>'
+  +'<div class="full"><label>Video URL (YouTube, Vimeo or MP4 link)</label><input id="pf-video" value="'+esc(p.videoUrl||"")+'" placeholder="https://youtube.com/watch?v=…"><p class="muted small">Videos are added by link — large video files cannot be stored in the database.</p></div>'
+  +'<div class="full"><label>Gallery images</label><input type="file" id="pf-gallery-file" accept="image/*" multiple><div id="pf-gallery-prev" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"></div></div>'
+  +'<div><label>SEO title</label><input id="pf-seo-title" value="'+esc(p.seoTitle||"")+'"></div>'
+  +'<div><label>SEO description</label><input id="pf-seo-desc" value="'+esc(p.seoDescription||"")+'"></div>'
+  +'<label class="switch"><input type="checkbox" id="pf-featured"'+(p.featured?" checked":"")+"> Featured project</label>"
+  +'<label class="switch"><input type="checkbox" id="pf-concept"'+(p.concept?" checked":"")+"> Concept work (shows Concept label)</label>"
+  +'</div><div class="row-actions" style="margin-top:20px"><button type="button" class="btn white" id="pf-draft">Save Draft</button><button type="submit" class="btn green">Publish Project</button></div></form></div>'
+  +'<div class="card"><h3 style="margin-top:0">Live Preview</h3><div class="mini-preview"><img class="preview-img" id="pv-img" src="'+esc(p.cover||"")+'" style="border-radius:0" onerror="this.style.display=\'none\'"><div class="mp-hero"><span class="badge" id="pv-cat">'+esc(p.category)+'</span><h3 id="pv-title">'+esc(p.title||"Project title")+'</h3><p class="muted" id="pv-desc">'+esc(p.description||"Project description will appear here.")+'</p><span class="badge green" id="pv-status">'+esc(p.status)+"</span></div></div>"
+  +'<p class="muted small" style="margin-top:12px">Published projects appear on the public website automatically. Drafts stay hidden.</p></div></div>';
+ var coverData=p.cover||"",gallery=(p.gallery||[]).slice();
+ function drawGallery(){$("pf-gallery-prev").innerHTML=gallery.map(function(g,i){return '<span style="position:relative"><img src="'+esc(g)+'" style="width:84px;height:64px;object-fit:cover;border-radius:10px"><button type="button" data-gdel="'+i+'" class="btn danger small" style="position:absolute;top:-8px;right:-8px;padding:2px 8px;min-height:26px">×</button></span>'}).join("");
+  document.querySelectorAll("[data-gdel]").forEach(function(b){b.onclick=function(){gallery.splice(+b.getAttribute("data-gdel"),1);drawGallery()}})}
+ drawGallery();
+ function syncPreview(){$("pv-title").textContent=$("pf-title").value||"Project title";$("pv-desc").textContent=$("pf-desc").value;$("pv-cat").textContent=$("pf-cat").value;
+  var src=coverData||$("pf-cover").value;$("pv-img").src=src;$("pv-img").style.display=src?"block":"none";
+  var cp=$("pf-cover-prev");cp.src=src;cp.style.display=src?"block":"none"}
+ ["pf-title","pf-desc","pf-cat","pf-cover"].forEach(function(id){$(id).addEventListener("input",syncPreview)});syncPreview();
+ $("pf-cover-file").onchange=function(){var f=this.files[0];if(!f)return;compressImage(f,1200,0.8).then(function(d){coverData=d;$("pf-cover").value="";syncPreview();toast("Cover image ready")})};
+ $("pf-gallery-file").onchange=function(){var files=[].slice.call(this.files);var chain=Promise.resolve();
+  files.forEach(function(f){chain=chain.then(function(){return compressImage(f,1000,0.78).then(function(d){gallery.push(d);drawGallery()})})});
+  chain.then(function(){toast("Gallery images added")})};
+ $("pf-pick-media").onclick=function(){pickMedia(function(m){coverData=m.dataUrl||m.url||"";$("pf-cover").value="";syncPreview()})};
+ function save(status){
+  var title=$("pf-title").value.trim();if(!title){toast("Project title is required");return}
+  var id=editingProject?editingProject.id:uid("proj");
+  var data={title:title,category:$("pf-cat").value,description:$("pf-desc").value.trim(),
+   services:$("pf-services").value.split(",").map(function(x){return x.trim()}).filter(Boolean),
+   cover:coverData||$("pf-cover").value.trim(),alt:$("pf-alt").value.trim(),videoUrl:$("pf-video").value.trim(),
+   gallery:gallery,featured:$("pf-featured").checked,concept:$("pf-concept").checked,
+   order:+$("pf-order").value||99,seoTitle:$("pf-seo-title").value.trim(),seoDescription:$("pf-seo-desc").value.trim(),status:status};
+  saveDoc("projects",id,data).then(function(){logActivity(status==="published"?"Published project":"Saved project draft",title);toast(status==="published"?"Project published ✓":"Draft saved ✓");editingProject=null;return refresh().then(function(){go("projects")})})
+  .catch(function(e){console.error(e);toast("Save failed — image may be too large or rules not published")});
+ }
+ $("pf-draft").onclick=function(){save("draft")};
+ $("projForm").onsubmit=function(e){e.preventDefault();save("published")};
+}
+function pickMedia(cb){
+ if(!DB.media.length){toast("Media Library is empty — upload an image there first");return}
+ $("modalBox").innerHTML='<h3 style="margin-top:0">Choose from Media Library</h3><div class="assets">'
+  +DB.media.map(function(m){return '<button type="button" class="asset" data-pick="'+m.id+'" style="text-align:left;padding:0"><img src="'+esc(m.dataUrl||m.url||"")+'"><div class="meta"><b>'+esc(m.name)+'</b><span class="muted small">'+esc(m.folder||"")+"</span></div></button>"}).join("")
+  +'</div><button class="btn white" style="margin-top:16px" onclick="closeModal()">Cancel</button>';
+ $("modal").classList.add("open");
+ document.querySelectorAll("[data-pick]").forEach(function(b){b.onclick=function(){var m=DB.media.find(function(x){return x.id===b.getAttribute("data-pick")});closeModal();cb(m)}});
+}
+function closeModal(){$("modal").classList.remove("open")}
+$("modal").addEventListener("click",function(e){if(e.target===this)closeModal()});
+/* ---------- services ---------- */
+function pgServices(){
+ $("topActions").innerHTML='<button class="btn" id="addSvc">+ Add Service</button>';
+ var s=svcEdit||{title:"",description:"",image:"",alt:"",points:[],status:"published",order:DB.services.length+1};
+ $("page").innerHTML='<div class="grid2"><div class="card" style="padding:8px 14px"><div class="table-wrap"><table><tr><th></th><th>Service</th><th>Status</th><th>Order</th><th>Actions</th></tr>'
+  +DB.services.map(function(x){return "<tr><td>"+(x.image?'<img class="thumb" src="'+esc(x.image)+'">':"")+"</td><td><b>"+esc(x.title)+"</b></td><td>"+statusBadge(x.status)+"</td><td>"+esc(x.order||"")+'</td><td><div class="row-actions"><button class="btn ghost small" data-sedit="'+x.id+'">Edit</button><button class="btn white small" data-stoggle="'+x.id+'">'+(x.status==="published"?"Hide":"Publish")+'</button><button class="btn danger small" data-sdel="'+x.id+'">Delete</button></div></td></tr>'}).join("")
+  +'</table></div>'+(DB.services.length?"":'<div class="empty"><b>No services in database yet</b>Import current website content from the Dashboard, or add one here.</div>')+"</div>"
+  +'<div class="card"><h3 style="margin-top:0">'+(svcEdit?"Edit Service":"Add Service")+'</h3><form id="svcForm">'
+  +'<label>Service title *</label><input id="sf-title" required value="'+esc(s.title)+'">'
+  +'<label>Description</label><textarea id="sf-desc">'+esc(s.description)+"</textarea>"
+  +'<label>Key points (one per line)</label><textarea id="sf-points">'+esc((s.points||[]).join("\n"))+"</textarea>"
+  +'<label>Service image</label><img class="preview-img" id="sf-prev" src="'+esc(s.image||"")+'" onerror="this.style.display=\'none\'"><input type="file" id="sf-file" accept="image/*" style="margin-top:9px">'
+  +'<div class="row-actions" style="margin-top:9px"><button type="button" class="btn ghost small" id="sf-pick">Choose from Media Library</button></div>'
+  +'<label>…or image URL</label><input id="sf-img" value="'+esc(s.image&&s.image.indexOf("data:")!==0?s.image:"")+'">'
+  +'<label>Display order</label><input id="sf-order" type="number" value="'+esc(s.order||1)+'">'
+  +'<label class="switch"><input type="checkbox" id="sf-pub"'+(s.status==="published"?" checked":"")+"> Published (visible on website)</label>"
+  +'<div class="row-actions" style="margin-top:18px"><button class="btn" type="submit">Save Service</button>'+(svcEdit?'<button class="btn white" type="button" id="sf-cancel">Cancel edit</button>':"")+"</div></form></div></div>";
+ var imgData=s.image||"";
+ $("addSvc").onclick=function(){svcEdit=null;renderShell()};
+ $("sf-file").onchange=function(){var f=this.files[0];if(f)compressImage(f,1100,0.8).then(function(d){imgData=d;$("sf-img").value="";$("sf-prev").src=d;$("sf-prev").style.display="block"})};
+ $("sf-pick").onclick=function(){pickMedia(function(m){imgData=m.dataUrl||m.url||"";$("sf-prev").src=imgData;$("sf-prev").style.display="block"})};
+ var cancel=$("sf-cancel");if(cancel)cancel.onclick=function(){svcEdit=null;renderShell()};
+ $("svcForm").onsubmit=function(e){e.preventDefault();
+  var id=svcEdit?svcEdit.id:uid("svc");
+  var data={title:$("sf-title").value.trim(),description:$("sf-desc").value.trim(),
+   points:$("sf-points").value.split("\n").map(function(x){return x.trim()}).filter(Boolean),
+   image:imgData||$("sf-img").value.trim(),alt:s.alt||"",order:+$("sf-order").value||99,
+   status:$("sf-pub").checked?"published":"draft"};
+  saveDoc("services",id,data).then(function(){logActivity("Saved service",data.title);svcEdit=null;toast("Service saved ✓");refresh()}).catch(function(){toast("Save failed")});
+ };
+ document.querySelectorAll("[data-sedit]").forEach(function(b){b.onclick=function(){svcEdit=DB.services.find(function(x){return x.id===b.getAttribute("data-sedit")});renderShell()}});
+ document.querySelectorAll("[data-stoggle]").forEach(function(b){b.onclick=function(){var x=DB.services.find(function(y){return y.id===b.getAttribute("data-stoggle")});x.status=x.status==="published"?"draft":"published";saveDoc("services",x.id,x).then(function(){logActivity("Service "+x.status,x.title);refresh()})}});
+ document.querySelectorAll("[data-sdel]").forEach(function(b){b.onclick=function(){var x=DB.services.find(function(y){return y.id===b.getAttribute("data-sdel")});if(confirm('Delete service "'+x.title+'"?'))deleteDoc("services",x.id).then(function(){logActivity("Deleted service",x.title);svcEdit=null;refresh()})}});
+}
+</script>
+<script>
+/* ---------- media ---------- */
+function pgMedia(){
+ $("topActions").innerHTML="";
+ var folders=["All"].concat(Array.from(new Set(DB.media.map(function(m){return m.folder||"General"}))));
+ if(folders.indexOf(mediaFolder)<0)mediaFolder="All";
+ $("page").innerHTML=
+  '<div class="card" style="margin-bottom:16px"><h3 style="margin-top:0">Upload Images</h3>'
+  +'<p class="muted small">Images are compressed automatically before saving so they fit the database. Videos are added by URL in the Project Editor — large video files cannot be stored here.</p>'
+  +'<div class="toolbar"><input class="grow" id="mf-folder" placeholder="Folder name (e.g. Beauty, Product Ads)" value="'+(mediaFolder==="All"?"General":esc(mediaFolder))+'">'
+  +'<label class="btn" style="margin:0">+ Add New<input type="file" id="mf-files" accept="image/*" multiple hidden></label></div>'
+  +'<div class="progress" id="mf-prog"><i></i></div><p class="muted small" id="mf-status"></p></div>'
+  +'<div class="folders">'+folders.map(function(f){
+     var items=f==="All"?DB.media:DB.media.filter(function(m){return (m.folder||"General")===f});
+     var collage=[0,1,2,3].map(function(i){return items[i]?'<img src="'+esc(items[i].dataUrl||items[i].url||"")+'">':"<i></i>"}).join("");
+     return '<button class="folder'+(mediaFolder===f?" on":"")+'" data-folder="'+esc(f)+'"><span class="collage">'+collage+'</span><b>'+esc(f)+'</b><div class="muted small">'+items.length+" files</div></button>";
+    }).join("")+"</div>"
+  +'<div class="toolbar"><input class="grow" id="mf-search" placeholder="Search media…"></div><div class="assets" id="mf-grid"></div>';
+ document.querySelectorAll("[data-folder]").forEach(function(b){b.onclick=function(){mediaFolder=b.getAttribute("data-folder");renderShell()}});
+ function draw(){
+  var q=$("mf-search").value.toLowerCase();
+  var list=DB.media.filter(function(m){return(mediaFolder==="All"||(m.folder||"General")===mediaFolder)&&(!q||m.name.toLowerCase().indexOf(q)>-1)});
+  $("mf-grid").innerHTML=list.length?list.map(function(m){
+   return '<div class="asset"><img src="'+esc(m.dataUrl||m.url||"")+'" loading="lazy"><div class="meta"><b>'+esc(m.name)+'</b><span class="muted small">'+esc(m.folder||"General")+" · "+Math.round((m.size||(m.dataUrl||"").length)/1024)+" KB · "+fmtDate(m.createdAt)+'</span>'
+   +'<div class="row-actions" style="margin-top:9px"><button class="btn ghost small" data-mcopy="'+m.id+'">Copy reference</button><button class="btn danger small" data-mdel="'+m.id+'">Delete</button></div></div></div>';
+  }).join(""):'<div class="empty" style="grid-column:1/-1"><b>No media here yet</b>Upload images above, then use them in projects and services.</div>';
+  document.querySelectorAll("[data-mdel]").forEach(function(b){b.onclick=function(){var m=DB.media.find(function(x){return x.id===b.getAttribute("data-mdel")});
+   if(confirm('Delete "'+m.name+'" from Media Library?'))deleteDoc("media",m.id).then(function(){logActivity("Deleted media",m.name);toast("Media deleted");refresh()})}});
+  document.querySelectorAll("[data-mcopy]").forEach(function(b){b.onclick=function(){var m=DB.media.find(function(x){return x.id===b.getAttribute("data-mcopy")});
+   var ref=m.url||("media:"+m.id);
+   if(navigator.clipboard)navigator.clipboard.writeText(ref).then(function(){toast("Reference copied")});else toast(ref)}});
+ }
+ $("mf-search").oninput=draw;draw();
+ $("mf-files").onchange=function(){
+  var files=[].slice.call(this.files);if(!files.length)return;
+  var folder=$("mf-folder").value.trim()||"General";
+  var prog=$("mf-prog"),bar=prog.querySelector("i"),status=$("mf-status");
+  prog.style.display="block";var done=0,chain=Promise.resolve();
+  files.forEach(function(f){chain=chain.then(function(){
+   status.textContent="Uploading "+f.name+" ("+(done+1)+" / "+files.length+")…";
+   return compressImage(f,1200,0.8).then(function(data){
+    return saveDoc("media",uid("med"),{name:f.name,folder:folder,dataUrl:data,size:Math.round(data.length*0.75),createdAt:Date.now()});
+   }).then(function(){done++;bar.style.width=Math.round(done/files.length*100)+"%"});
+  })});
+  chain.then(function(){logActivity("Uploaded media",done+" file(s) to "+folder);toast(done+" image(s) uploaded ✓");refresh()})
+  .catch(function(e){console.error(e);status.textContent="Upload failed — an image may be too large, or database rules are not published yet."});
+ };
+}
+/* ---------- inquiries ---------- */
+function inqDate(i){return i.at||(i.createdAt?new Date(i.createdAt).getTime():0)}
+function pgInquiries(){
+ $("topActions").innerHTML='<div class="seg"><button id="iv-list" class="'+(inqView==="list"?"on":"")+'">List</button><button id="iv-board" class="'+(inqView==="board"?"on":"")+'">Board</button></div><button class="btn ghost" id="inqCsv">Export CSV</button>';
+ $("iv-list").onclick=function(){inqView="list";renderShell()};
+ $("iv-board").onclick=function(){inqView="board";renderShell()};
+ $("inqCsv").onclick=exportInquiriesCsv;
+ var counts=STATUSES.map(function(s){return [DB.inquiries.filter(function(i){return i.status===s}).length,s]});
+ $("page").innerHTML=statCards([[DB.inquiries.length,"Total Inquiries"]].concat(counts))
+  +'<div class="toolbar"><input class="grow" id="iq-search" placeholder="Search name, email, company, service…">'
+  +'<select id="iq-filter"><option value="">All statuses</option>'+STATUSES.map(function(s){return "<option>"+s+"</option>"}).join("")+"</select></div>"
+  +'<div id="iq-body"></div>';
+ function filtered(){
+  var q=$("iq-search").value.toLowerCase(),f=$("iq-filter").value;
+  return DB.inquiries.filter(function(i){return(!f||i.status===f)&&(!q||(i.name+" "+i.email+" "+(i.company||"")+" "+i.service+" "+i.country).toLowerCase().indexOf(q)>-1)});
+ }
+ function statusSelect(i){return '<select data-istatus="'+i.id+'" aria-label="Lead status">'+STATUSES.map(function(s){return '<option'+(s===i.status?" selected":"")+">"+s+"</option>"}).join("")+"</select>"}
+ function draw(){
+  var list=filtered(),body=$("iq-body");
+  if(!list.length){body.innerHTML='<div class="card empty"><b>No inquiries found</b>Website inquiries will appear here automatically.</div>';return}
+  if(inqView==="board"){
+   body.innerHTML='<div class="kanban">'+STATUSES.map(function(s){
+    var col=list.filter(function(i){return i.status===s});
+    return '<div class="kcol" data-kcol="'+esc(s)+'"><h3>'+esc(s)+'<span class="badge">'+col.length+"</span></h3>"
+     +col.map(function(i){return '<div class="kcard" draggable="true" data-kcard="'+i.id+'"><b>'+esc(i.name)+'</b><span class="muted small">'+esc(i.company||"")+"<br>"+esc(i.service)+"<br>"+esc(i.country)+" · "+esc(i.budget||"")+"<br>"+fmtDate(inqDate(i))+"</span>"+statusSelect(i)
+      +'<div class="row-actions" style="margin-top:9px"><button class="btn ghost small" data-idetail="'+i.id+'">Details</button></div></div>'}).join("")
+     +(col.length?"":'<p class="muted small" style="text-align:center">Drop leads here</p>')+"</div>";
+   }).join("")+"</div><p class=\"muted small\">Tip: drag a card to another column, or use its status menu — on phones the menu is easiest.</p>";
+  }else{
+   body.innerHTML=list.map(function(i){
+    return '<div class="inq"><div class="inq-head"><b>'+esc(i.name)+"</b>"+statusBadge(i.status)+'<span class="muted small">'+fmtDate(inqDate(i))+'</span><span style="margin-left:auto;min-width:170px">'+statusSelect(i)+"</span></div>"
+     +'<div class="kv"><div><span>Email</span><a href="mailto:'+esc(i.email)+'">'+esc(i.email)+'</a></div>'
+     +'<div><span>Company</span>'+esc(i.company||"—")+'</div><div><span>Country</span>'+esc(i.country)+'</div>'
+     +'<div><span>Service</span>'+esc(i.service)+'</div><div><span>Budget</span>'+esc(i.budget||"—")+"</div></div>"
+     +'<p style="margin:6px 0">'+esc(i.description)+"</p>"
+     +(i.reference?'<p class="small">Reference: <a href="'+esc(i.reference)+'" target="_blank" rel="noopener">'+esc(i.reference)+"</a></p>":"")
+     +'<label>Private note</label><textarea data-inote="'+i.id+'" placeholder="Only you can see this note…">'+esc(i.note||"")+"</textarea>"
+     +'<div class="row-actions" style="margin-top:11px"><button class="btn ghost small" data-isave="'+i.id+'">Save Note</button>'
+     +'<a class="btn white small" href="mailto:'+esc(i.email)+'">Reply by Email</a>'
+     +'<button class="btn danger small" data-idel="'+i.id+'">Delete</button></div></div>';
+   }).join("");
+  }
+  bindInqActions(draw);
+ }
+ $("iq-search").oninput=draw;$("iq-filter").onchange=draw;draw();
+}
+function bindInqActions(redraw){
+ document.querySelectorAll("[data-istatus]").forEach(function(sel){sel.onchange=function(){
+  var i=DB.inquiries.find(function(x){return x.id===sel.getAttribute("data-istatus")});i.status=sel.value;
+  saveDoc("inquiries",i.id,i).then(function(){logActivity("Inquiry status changed",i.name+" → "+i.status);toast("Lead moved to "+i.status);refresh()});
+ }});
+ document.querySelectorAll("[data-isave]").forEach(function(b){b.onclick=function(){
+  var i=DB.inquiries.find(function(x){return x.id===b.getAttribute("data-isave")});
+  i.note=document.querySelector('[data-inote="'+i.id+'"]').value;
+  saveDoc("inquiries",i.id,i).then(function(){toast("Note saved ✓")});
+ }});
+ document.querySelectorAll("[data-idel]").forEach(function(b){b.onclick=function(){
+  var i=DB.inquiries.find(function(x){return x.id===b.getAttribute("data-idel")});
+  if(confirm("Delete inquiry from "+i.name+"?"))deleteDoc("inquiries",i.id).then(function(){logActivity("Deleted inquiry",i.name);refresh()});
+ }});
+ document.querySelectorAll("[data-idetail]").forEach(function(b){b.onclick=function(){
+  var i=DB.inquiries.find(function(x){return x.id===b.getAttribute("data-idetail")});
+  $("modalBox").innerHTML='<h3 style="margin-top:0">'+esc(i.name)+" "+statusBadge(i.status)+'</h3>'
+   +'<div class="kv"><div><span>Email</span>'+esc(i.email)+'</div><div><span>Company</span>'+esc(i.company||"—")+'</div><div><span>Country</span>'+esc(i.country)+'</div><div><span>Service</span>'+esc(i.service)+'</div><div><span>Budget</span>'+esc(i.budget||"—")+'</div><div><span>Date</span>'+fmtDate(inqDate(i))+"</div></div>"
+   +"<p>"+esc(i.description)+"</p>"+(i.reference?'<p class="small">Reference: '+esc(i.reference)+"</p>":"")
+   +'<label>Private note</label><textarea id="md-note">'+esc(i.note||"")+'</textarea>'
+   +'<div class="row-actions" style="margin-top:14px"><button class="btn" id="md-save">Save Note</button><a class="btn ghost" href="mailto:'+esc(i.email)+'">Reply by Email</a><button class="btn white" onclick="closeModal()">Close</button></div>';
+  $("modal").classList.add("open");
+  $("md-save").onclick=function(){i.note=$("md-note").value;saveDoc("inquiries",i.id,i).then(function(){toast("Note saved ✓");closeModal()})};
+ }});
+ document.querySelectorAll("[data-kcard]").forEach(function(card){
+  card.addEventListener("dragstart",function(e){e.dataTransfer.setData("text/plain",card.getAttribute("data-kcard"))});
+ });
+ document.querySelectorAll("[data-kcol]").forEach(function(col){
+  col.addEventListener("dragover",function(e){e.preventDefault()});
+  col.addEventListener("drop",function(e){e.preventDefault();
+   var id=e.dataTransfer.getData("text/plain"),i=DB.inquiries.find(function(x){return x.id===id});
+   if(i&&i.status!==col.getAttribute("data-kcol")){i.status=col.getAttribute("data-kcol");
+    saveDoc("inquiries",i.id,i).then(function(){logActivity("Inquiry status changed",i.name+" → "+i.status);refresh()})}
+  });
+ });
+}
+function download(name,text,type){
+ var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type||"text/plain"}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+}
+function exportInquiriesCsv(){
+ var rows=[["Name","Email","Company","Country","Service","Budget","Description","Reference","Status","Note","Date"]];
+ DB.inquiries.forEach(function(i){rows.push([i.name,i.email,i.company||"",i.country,i.service,i.budget||"",i.description,i.reference||"",i.status,i.note||"",fmtDate(inqDate(i))])});
+ download("ak-creative-studio-inquiries.csv",rows.map(function(r){return r.map(function(c){return '"'+String(c==null?"":c).replace(/"/g,'""')+'"'}).join(",")}).join("\n"),"text/csv");
+ toast("Inquiries exported ✓");
+}
+/* ---------- testimonials ---------- */
+function pgTestimonials(){
+ $("topActions").innerHTML='<button class="btn" id="addTesti">+ Add Testimonial</button>';
+ var t=testiEdit||{name:"",company:"",quote:"",photo:"",status:"draft",order:DB.testimonials.length+1};
+ $("page").innerHTML='<p class="muted">Only add real client testimonials. Published testimonials appear on the public website automatically.</p><div class="grid2">'
+  +'<div>'+(DB.testimonials.length?DB.testimonials.map(function(x){
+     return '<div class="inq"><div class="inq-head"><b>'+esc(x.name)+'</b><span class="muted small">'+esc(x.company||"")+"</span>"+statusBadge(x.status)+'</div><p style="margin:10px 0">“'+esc(x.quote)+'”</p><div class="row-actions"><button class="btn ghost small" data-tedit="'+x.id+'">Edit</button><button class="btn white small" data-ttoggle="'+x.id+'">'+(x.status==="published"?"Hide":"Publish")+'</button><button class="btn danger small" data-tdel="'+x.id+'">Delete</button></div></div>';
+    }).join(""):'<div class="card empty"><b>No testimonials yet</b>Add your first real client review.</div>')+"</div>"
+  +'<div class="card"><h3 style="margin-top:0">'+(testiEdit?"Edit Testimonial":"Add Testimonial")+'</h3><form id="testiForm">'
+  +'<label>Client name *</label><input id="tf-name" required value="'+esc(t.name)+'">'
+  +'<label>Company / brand</label><input id="tf-company" value="'+esc(t.company||"")+'">'
+  +'<label>Review *</label><textarea id="tf-quote" required>'+esc(t.quote)+"</textarea>"
+  +'<label>Client photo</label><input type="file" id="tf-file" accept="image/*">'
+  +'<label>Display order</label><input id="tf-order" type="number" value="'+esc(t.order||1)+'">'
+  +'<label class="switch"><input type="checkbox" id="tf-pub"'+(t.status==="published"?" checked":"")+"> Published (visible on website)</label>"
+  +'<div class="row-actions" style="margin-top:18px"><button class="btn" type="submit">Save Testimonial</button>'+(testiEdit?'<button class="btn white" type="button" id="tf-cancel">Cancel edit</button>':"")+"</div></form></div></div>";
+ var photo=t.photo||"";
+ $("addTesti").onclick=function(){testiEdit=null;renderShell()};
+ $("tf-file").onchange=function(){var f=this.files[0];if(f)compressImage(f,600,0.8).then(function(d){photo=d;toast("Photo ready")})};
+ var c=$("tf-cancel");if(c)c.onclick=function(){testiEdit=null;renderShell()};
+ $("testiForm").onsubmit=function(e){e.preventDefault();
+  var id=testiEdit?testiEdit.id:uid("testi");
+  var data={name:$("tf-name").value.trim(),company:$("tf-company").value.trim(),quote:$("tf-quote").value.trim(),photo:photo,order:+$("tf-order").value||99,status:$("tf-pub").checked?"published":"draft"};
+  saveDoc("testimonials",id,data).then(function(){logActivity("Saved testimonial",data.name);testiEdit=null;toast("Testimonial saved ✓");refresh()});
+ };
+ document.querySelectorAll("[data-tedit]").forEach(function(b){b.onclick=function(){testiEdit=DB.testimonials.find(function(x){return x.id===b.getAttribute("data-tedit")});renderShell()}});
+ document.querySelectorAll("[data-ttoggle]").forEach(function(b){b.onclick=function(){var x=DB.testimonials.find(function(y){return y.id===b.getAttribute("data-ttoggle")});x.status=x.status==="published"?"draft":"published";saveDoc("testimonials",x.id,x).then(function(){refresh()})}});
+ document.querySelectorAll("[data-tdel]").forEach(function(b){b.onclick=function(){var x=DB.testimonials.find(function(y){return y.id===b.getAttribute("data-tdel")});if(confirm("Delete testimonial from "+x.name+"?"))deleteDoc("testimonials",x.id).then(function(){testiEdit=null;refresh()})}});
+}
+</script>
+<script>
+/* ---------- content editor ---------- */
+var CONTENT_TABS={home:["Homepage",[["heroEyebrow","Hero eyebrow"],["heroTitle","Hero headline"],["heroCopy","Hero description","area"],["heroCta","Hero button text"]]],
+ work:["Our Work",[["workTitle","Section title"],["workCopy","Section text","area"]]],
+ services:["Services",[["servicesTitle","Section title","area"]]],
+ about:["About",[["aboutTitle","About headline"],["aboutCopy","About text","area"]]],
+ contact:["Contact & Footer",[["contactTitle","Contact headline"],["contactCopy","Contact text","area"],["footerCopy","Footer text","area"]]]};
+function pgContent(){
+ $("topActions").innerHTML='<a class="btn ghost" href="index.html" target="_blank" rel="noopener">View Live Website</a>';
+ var c=Object.assign({},DEFAULT_CONTENT,DB.content);
+ $("page").innerHTML='<div class="grid2"><div class="card"><h3 style="margin-top:0">Pages &amp; Sections</h3>'
+  +Object.keys(CONTENT_TABS).map(function(k){return '<button class="nav-item'+(contentTab===k?" on":"")+'" data-ctab="'+k+'">'+esc(CONTENT_TABS[k][0])+"</button>"}).join("")
+  +'<form id="contentForm" style="margin-top:10px">'
+  +CONTENT_TABS[contentTab][1].map(function(f){
+     return "<label>"+esc(f[1])+"</label>"+(f[2]==="area"?'<textarea id="cf-'+f[0]+'">'+esc(c[f[0]]||"")+"</textarea>":'<input id="cf-'+f[0]+'" value="'+esc(c[f[0]]||"")+'">');
+    }).join("")
+  +'<button class="btn" type="submit" style="margin-top:18px">Publish Content</button>'
+  +'<p class="muted small">Publishing updates the public website automatically.</p></form></div>'
+  +'<div class="card"><h3 style="margin-top:0">Live Preview</h3><div class="mini-preview"><div class="mp-hero">'
+  +'<span class="badge" id="cp-eyebrow">'+esc(c.heroEyebrow)+'</span><h3 id="cp-title">'+esc(c.heroTitle)+'</h3><p class="muted" id="cp-copy">'+esc(c.heroCopy)+'</p>'
+  +'<span class="btn small" id="cp-cta">'+esc(c.heroCta)+'</span></div>'
+  +'<div style="padding:20px"><b id="cp-about-title">'+esc(c.aboutTitle)+'</b><p class="muted" id="cp-about">'+esc(c.aboutCopy)+'</p><b id="cp-contact-title">'+esc(c.contactTitle)+'</b><p class="muted" id="cp-contact">'+esc(c.contactCopy)+"</p></div></div></div></div>";
+ document.querySelectorAll("[data-ctab]").forEach(function(b){b.onclick=function(){contentTab=b.getAttribute("data-ctab");renderShell()}});
+ function bindPreview(field,target){var el=$("cf-"+field);if(el)el.addEventListener("input",function(){$(target).textContent=el.value})}
+ bindPreview("heroEyebrow","cp-eyebrow");bindPreview("heroTitle","cp-title");bindPreview("heroCopy","cp-copy");bindPreview("heroCta","cp-cta");
+ bindPreview("aboutTitle","cp-about-title");bindPreview("aboutCopy","cp-about");bindPreview("contactTitle","cp-contact-title");bindPreview("contactCopy","cp-contact");
+ $("contentForm").onsubmit=function(e){e.preventDefault();
+  var data=Object.assign({},DB.content);
+  CONTENT_TABS[contentTab][1].forEach(function(f){data[f[0]]=$("cf-"+f[0]).value.trim()});
+  saveSingleton("akcs_content","home",data).then(function(){DB.content=data;logActivity("Published website content",CONTENT_TABS[contentTab][0]);toast("Content published ✓")})
+  .catch(function(){toast("Publish failed — check rules")});
+ };
+}
+/* ---------- branding ---------- */
+function pgBranding(){
+ var s=Object.assign({},DEFAULT_SETTINGS,DB.settings);
+ $("topActions").innerHTML="";
+ $("page").innerHTML='<div class="grid2"><div class="card"><h3 style="margin-top:0">Logo &amp; Colors</h3><form id="brandForm">'
+  +'<label>Logo</label><img id="bf-logo-prev" src="'+esc(s.logoUrl||"logo.jpg")+'" style="width:96px;height:96px;border-radius:50%;object-fit:cover">'
+  +'<input type="file" id="bf-logo-file" accept="image/*" style="margin-top:10px"><label>…or logo URL</label><input id="bf-logo" value="'+esc(s.logoUrl&&s.logoUrl.indexOf("data:")!==0?s.logoUrl:"")+'">'
+  +'<label>Accent color (buttons &amp; highlights)</label><div class="color-row"><input type="color" id="bf-accent" value="'+esc(s.accent||"#7c3aed")+'"><input id="bf-accent-hex" value="'+esc(s.accent||"#7c3aed")+'"></div>'
+  +'<label>Brand color (deep purple)</label><div class="color-row"><input type="color" id="bf-brand" value="'+esc(s.brandColor||"#5b21b6")+'"><input id="bf-brand-hex" value="'+esc(s.brandColor||"#5b21b6")+'"></div>'
+  +'<label>Text color</label><div class="color-row"><input type="color" id="bf-text" value="'+esc(s.textColor||"#17131f")+'"><input id="bf-text-hex" value="'+esc(s.textColor||"#17131f")+'"></div>'
+  +'<label>Background color</label><div class="color-row"><input type="color" id="bf-bg" value="'+esc(s.bgColor||"#faf8fc")+'"><input id="bf-bg-hex" value="'+esc(s.bgColor||"#faf8fc")+'"></div>'
+  +'<button class="btn" type="submit" style="margin-top:20px">Publish Branding</button></form></div>'
+  +'<div class="card"><h3 style="margin-top:0">Live Preview</h3><div class="mini-preview" id="bp-box"><div class="mp-hero" id="bp-hero">'
+  +'<img id="bp-logo" src="'+esc(s.logoUrl||"logo.jpg")+'" style="width:64px;height:64px;border-radius:50%;object-fit:cover">'
+  +'<h3 id="bp-title">Creative that moves brands <em>forward.</em></h3><p class="muted">Premium ads, films and websites for brands worldwide.</p>'
+  +'<span class="btn small" id="bp-btn">Explore Our Work</span> <span class="btn green small">Contact</span></div></div>'
+  +'<p class="muted small" style="margin-top:12px">Accent and logo apply to the public website after publishing. Keep the green WhatsApp and red email buttons as they are — clients recognise them instantly.</p></div></div>';
+ var logoData=s.logoUrl||"";
+ function sync(){
+  var accent=$("bf-accent").value;$("bf-accent-hex").value=accent;$("bf-brand-hex").value=$("bf-brand").value;
+  $("bf-text-hex").value=$("bf-text").value;$("bf-bg-hex").value=$("bf-bg").value;
+  $("bp-btn").style.background="linear-gradient(135deg,"+accent+","+$("bf-brand").value+")";
+  $("bp-title").style.color=$("bf-text").value;$("bp-hero").style.background=$("bf-bg").value;
+  var src=logoData||$("bf-logo").value||"logo.jpg";$("bp-logo").src=src;$("bf-logo-prev").src=src;
+ }
+ ["bf-accent","bf-brand","bf-text","bf-bg","bf-logo"].forEach(function(id){$(id).addEventListener("input",sync)});
+ [["bf-accent-hex","bf-accent"],["bf-brand-hex","bf-brand"],["bf-text-hex","bf-text"],["bf-bg-hex","bf-bg"]].forEach(function(pair){
+  $(pair[0]).addEventListener("input",function(){if(/^#[0-9a-f]{6}$/i.test(this.value)){$(pair[1]).value=this.value;sync()}});
+ });
+ $("bf-logo-file").onchange=function(){var f=this.files[0];if(f)compressImage(f,512,0.85).then(function(d){logoData=d;$("bf-logo").value="";sync();toast("Logo ready")})};
+ sync();
+ $("brandForm").onsubmit=function(e){e.preventDefault();
+  var data=Object.assign({},DB.settings,{logoUrl:logoData||$("bf-logo").value.trim()||"logo.jpg",accent:$("bf-accent").value,brandColor:$("bf-brand").value,textColor:$("bf-text").value,bgColor:$("bf-bg").value});
+  saveSingleton("akcs_settings","site",data).then(function(){DB.settings=data;logActivity("Published branding","Logo / colors updated");toast("Branding published ✓")}).catch(function(){toast("Publish failed")});
+ };
+}
+/* ---------- SEO ---------- */
+function pgSeo(){
+ var s=Object.assign({},DEFAULT_SETTINGS,DB.settings);
+ $("topActions").innerHTML="";
+ $("page").innerHTML='<div class="grid2"><div class="card"><h3 style="margin-top:0">Search &amp; Sharing</h3><form id="seoForm">'
+  +'<label>Page title</label><input id="sf2-title" value="'+esc(s.seoTitle)+'">'
+  +'<label>Meta description</label><textarea id="sf2-desc">'+esc(s.seoDescription)+"</textarea>"
+  +'<label>Social sharing image URL</label><input id="sf2-og" value="'+esc(s.ogImage)+'">'
+  +'<button class="btn" type="submit" style="margin-top:18px">Publish SEO Settings</button>'
+  +'<p class="muted small">The live page applies these when it loads. Search engines and WhatsApp may still read the built-in tags first, so keep both correct — tell your developer if you change the title permanently.</p></form></div>'
+  +'<div class="card"><h3 style="margin-top:0">Google Preview</h3><div class="mini-preview" style="padding:20px"><div class="small" style="color:#15803d">akstartose.github.io › ak-creative-studio</div>'
+  +'<div id="seo-pv-title" style="color:#1a0dab;font-size:19px;margin:5px 0">'+esc(s.seoTitle)+'</div><p class="muted" id="seo-pv-desc" style="margin:0">'+esc(s.seoDescription)+'</p></div>'
+  +'<h3>WhatsApp / Social Preview</h3><div class="mini-preview"><img id="seo-pv-img" src="'+esc(s.ogImage)+'" style="width:100%;aspect-ratio:1200/630;object-fit:cover;display:block"><div style="padding:14px"><b id="seo-pv-title2">'+esc(s.seoTitle)+'</b><div class="muted small">akstartose.github.io</div></div></div></div></div>';
+ function sync(){$("seo-pv-title").textContent=$("sf2-title").value;$("seo-pv-title2").textContent=$("sf2-title").value;
+  $("seo-pv-desc").textContent=$("sf2-desc").value;$("seo-pv-img").src=$("sf2-og").value}
+ ["sf2-title","sf2-desc","sf2-og"].forEach(function(id){$(id).addEventListener("input",sync)});
+ $("seoForm").onsubmit=function(e){e.preventDefault();
+  var data=Object.assign({},DB.settings,{seoTitle:$("sf2-title").value.trim(),seoDescription:$("sf2-desc").value.trim(),ogImage:$("sf2-og").value.trim()});
+  saveSingleton("akcs_settings","site",data).then(function(){DB.settings=data;logActivity("Published SEO settings","");toast("SEO settings published ✓")});
+ };
+}
+/* ---------- analytics ---------- */
+function pgAnalytics(){
+ $("topActions").innerHTML='<a class="btn" href="https://analytics.google.com" target="_blank" rel="noopener">Open Google Analytics</a>';
+ var total=DB.inquiries.length,converted=DB.inquiries.filter(function(i){return i.status==="Converted"}).length;
+ var conv=total?Math.round(converted/total*100):0;
+ var byStatus=STATUSES.map(function(s){return [s,DB.inquiries.filter(function(i){return i.status===s}).length]});
+ var svcMap={};DB.inquiries.forEach(function(i){svcMap[i.service]=(svcMap[i.service]||0)+1});
+ var byService=Object.keys(svcMap).sort(function(a,b){return svcMap[b]-svcMap[a]}).slice(0,8).map(function(k){return [k,svcMap[k]]});
+ var months=[],labels=[];
+ for(var m=5;m>=0;m--){var d=new Date();d.setMonth(d.getMonth()-m);
+  labels.push(d.toLocaleString("en",{month:"short"}));
+  months.push(DB.inquiries.filter(function(i){var t=new Date(inqDate(i));return t.getMonth()===d.getMonth()&&t.getFullYear()===d.getFullYear()}).length)}
+ var maxM=Math.max.apply(null,months.concat([1]));
+ $("page").innerHTML=statCards([[total,"Total Inquiries"],[DB.inquiries.filter(function(i){return i.status==="New"}).length,"New Leads"],[converted,"Converted Clients"],[conv+"%","Conversion Rate"],[DB.projects.filter(function(p){return p.status==="published"}).length,"Published Projects"]])
+  +'<div class="card" style="margin-bottom:16px"><h3 style="margin-top:0">Inquiries — Last 6 Months</h3><div class="cols">'
+  +months.map(function(v,i){return '<div class="col"><b>'+v+'</b><i style="height:'+Math.max(4,Math.round(v/maxM*120))+'px"></i><span>'+labels[i]+"</span></div>"}).join("")
+  +'</div><p class="muted small">Real inquiry counts from your database.</p></div>'
+  +'<div class="grid-eq"><div class="card"><h3 style="margin-top:0">Leads by Status</h3>'+barsHtml(byStatus)+'</div>'
+  +'<div class="card"><h3 style="margin-top:0">Most Requested Services</h3>'+(byService.length?barsHtml(byService):'<p class="muted">No inquiries yet.</p>')+"</div></div>"
+  +'<div class="card" style="margin-top:16px"><h3 style="margin-top:0">Website Traffic &amp; Visitors</h3><p class="muted">Visitors, countries, devices and popular pages are measured by <b>Google Analytics</b>, which is connected to your live website. Those numbers live there — this dashboard never invents traffic figures.</p>'
+  +'<a class="btn ghost" href="https://analytics.google.com" target="_blank" rel="noopener">View Traffic in Google Analytics</a></div>';
+}
+/* ---------- users ---------- */
+function pgUsers(){
+ $("topActions").innerHTML="";
+ $("page").innerHTML='<div class="grid-eq"><div class="card"><h3 style="margin-top:0">Signed-in Admin</h3>'
+  +'<div class="kv"><div><span>Email</span>'+esc(user?user.email:"")+'</div><div><span>Role</span>Administrator</div><div><span>Access</span>Full dashboard</div></div>'
+  +'<p class="muted small">Only signed-in admins can read inquiries or change website content. Database rules enforce this — visitors can only submit an inquiry and view published content.</p></div>'
+  +'<div class="card"><h3 style="margin-top:0">Change My Password</h3><form id="pwForm">'
+  +'<label>Current password</label><input id="pw-cur" type="password" required autocomplete="current-password">'
+  +'<label>New password</label><input id="pw-new" type="password" required minlength="6" autocomplete="new-password">'
+  +'<button class="btn" type="submit" style="margin-top:16px">Update Password</button><div class="err" id="pw-err"></div><div class="ok" id="pw-ok"></div></form></div></div>'
+  +'<div class="card" style="margin-top:16px"><h3 style="margin-top:0">Add Another Admin</h3>'
+  +'<p class="muted">New admin accounts are created securely in the Firebase console — this page cannot create accounts for other people, and nobody should share your password.</p>'
+  +'<ol class="muted" style="line-height:1.9"><li>Open Firebase console → project <b>channel-analyzer-d1bc2</b></li><li>Build → <b>Authentication</b> → Users</li><li><b>Add user</b> with their email and a temporary password</li><li>They sign in here and change their password above</li></ol>'
+  +'<a class="btn ghost" href="https://console.firebase.google.com" target="_blank" rel="noopener">Open Firebase Console</a></div>';
+ $("pwForm").onsubmit=function(e){e.preventDefault();
+  if(DEMO){var ok=$("pw-ok");ok.textContent="Demo mode — password not changed.";ok.style.display="block";return}
+  var cred=firebase.auth.EmailAuthProvider.credential(user.email,$("pw-cur").value);
+  user.reauthenticateWithCredential(cred).then(function(){return user.updatePassword($("pw-new").value)})
+  .then(function(){var ok=$("pw-ok");ok.textContent="Password updated ✓";ok.style.display="block";logActivity("Changed own password","")})
+  .catch(function(){var er=$("pw-err");er.textContent="Could not update — check your current password.";er.style.display="block"});
+ };
+}
+/* ---------- activity ---------- */
+function pgActivity(){
+ $("topActions").innerHTML="";
+ $("page").innerHTML='<div class="card" style="padding:8px 14px"><div class="table-wrap"><table><tr><th>Action</th><th>Details</th><th>Admin</th><th>When</th></tr>'
+  +DB.activity.map(function(a){return "<tr><td><b>"+esc(a.action)+"</b></td><td>"+esc(a.detail||"")+"</td><td>"+esc(a.by||"")+"</td><td>"+fmtDate(a.at)+"</td></tr>"}).join("")
+  +"</table></div>"+(DB.activity.length?"":'<div class="empty"><b>No activity yet</b>Admin changes will be recorded here.</div>')+"</div>";
+}
+/* ---------- backup ---------- */
+function pgBackup(){
+ $("topActions").innerHTML="";
+ $("page").innerHTML='<div class="grid-eq"><div class="card"><h3 style="margin-top:0">Export Backup</h3>'
+  +'<p class="muted">Download one JSON file with all projects, services, testimonials, media references, inquiries, content and settings.</p>'
+  +statCards([[DB.projects.length,"Projects"],[DB.inquiries.length,"Inquiries"],[DB.media.length,"Media"]])
+  +'<button class="btn" id="bk-export">Download Backup JSON</button></div>'
+  +'<div class="card"><h3 style="margin-top:0">Restore Backup</h3>'
+  +'<p class="muted">Choose a backup JSON file. Items with the same ID will be overwritten; nothing is deleted automatically.</p>'
+  +'<input type="file" id="bk-file" accept="application/json,.json"><div class="progress" id="bk-prog"><i></i></div><p class="muted small" id="bk-status"></p></div></div>';
+ $("bk-export").onclick=function(){
+  var data={exportedAt:new Date().toISOString(),projects:DB.projects,services:DB.services,testimonials:DB.testimonials,media:DB.media,inquiries:DB.inquiries,content:DB.content,settings:DB.settings};
+  download("ak-creative-studio-backup.json",JSON.stringify(data,null,2),"application/json");
+  logActivity("Exported backup","");toast("Backup downloaded ✓");
+ };
+ $("bk-file").onchange=function(){
+  var f=this.files[0];if(!f)return;
+  if(!confirm("Restore this backup? Matching items will be overwritten."))return;
+  f.text().then(function(text){
+   var data=JSON.parse(text),jobs=[];
+   ["projects","services","testimonials","media","inquiries"].forEach(function(kind){
+    (data[kind]||[]).forEach(function(item){if(item&&item.id)jobs.push(function(){return saveDoc(kind,item.id,item)})});
+   });
+   if(data.content)jobs.push(function(){return saveSingleton("akcs_content","home",data.content)});
+   if(data.settings)jobs.push(function(){return saveSingleton("akcs_settings","site",data.settings)});
+   var prog=$("bk-prog"),bar=prog.querySelector("i"),done=0;prog.style.display="block";
+   var chain=Promise.resolve();
+   jobs.forEach(function(job){chain=chain.then(job).then(function(){done++;bar.style.width=Math.round(done/jobs.length*100)+"%";$("bk-status").textContent="Restoring "+done+" / "+jobs.length+"…"})});
+   return chain.then(function(){logActivity("Restored backup",jobs.length+" items");toast("Backup restored ✓");refresh()});
+  }).catch(function(e){console.error(e);$("bk-status").textContent="Restore failed — is this a valid backup file?"});
+ };
+}
+/* ---------- settings ---------- */
+function pgSettings(){
+ var s=Object.assign({},DEFAULT_SETTINGS,DB.settings);
+ $("topActions").innerHTML="";
+ $("page").innerHTML='<div class="card" style="max-width:760px"><h3 style="margin-top:0">Studio Settings</h3><form id="setForm"><div class="form-grid">'
+  +'<div><label>Site name</label><input id="st-name" value="'+esc(s.siteName)+'"></div>'
+  +'<div><label>Business email (button link, never shown as text)</label><input id="st-email" type="email" value="'+esc(s.businessEmail)+'"></div>'
+  +'<div><label>WhatsApp number (country code, digits only)</label><input id="st-wa" value="'+esc(s.whatsapp)+'"></div>'
+  +'<div><label>Instagram URL</label><input id="st-ig" value="'+esc(s.instagram)+'"></div>'
+  +'<label class="switch"><input type="checkbox" id="st-maint"'+(s.maintenance?" checked":"")+"> Maintenance note on website</label>"
+  +'<div class="full"><label>Maintenance note text</label><input id="st-maint-note" value="'+esc(s.maintenanceNote||"")+'" placeholder="e.g. Booking new projects for next month"></div>'
+  +'</div><button class="btn" type="submit" style="margin-top:20px">Publish Settings</button>'
+  +'<p class="muted small">Contact buttons on the public website update automatically. Your number and email are never displayed as text.</p></form></div>';
+ $("setForm").onsubmit=function(e){e.preventDefault();
+  var data=Object.assign({},DB.settings,{siteName:$("st-name").value.trim(),businessEmail:$("st-email").value.trim(),
+   whatsapp:$("st-wa").value.replace(/[^0-9]/g,""),instagram:$("st-ig").value.trim(),
+   maintenance:$("st-maint").checked,maintenanceNote:$("st-maint-note").value.trim()});
+  saveSingleton("akcs_settings","site",data).then(function(){DB.settings=data;logActivity("Published general settings","");toast("Settings published ✓")});
+ };
+}
+/* ---------- init ---------- */
+if(DEMO){loadDemo();renderShell()}
+else{
+ var FIREBASE_CONFIG={"apiKey": "AIzaSyC0-Anyjl6l04eCdJ4DjasQrWzkI8O55MQ", "authDomain": "channel-analyzer-d1bc2.firebaseapp.com", "projectId": "channel-analyzer-d1bc2", "storageBucket": "channel-analyzer-d1bc2.firebasestorage.app", "messagingSenderId": "1082106401856", "appId": "1:1082106401856:web:f2730faff0e02a636cfba5"};
+ try{
+  firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();db=firebase.firestore();
+  auth.onAuthStateChanged(function(u){
+   user=u;
+   if(!u){renderLogin();return}
+   $("app").innerHTML='<div class="login-wrap"><div class="card login"><img src="logo.jpg" alt=""><h1>Loading <em>dashboard…</em></h1><p class="muted">Fetching your projects and inquiries.</p></div></div>';
+   loadAll().then(renderShell).catch(function(){renderShell()});
+  });
+ }catch(e){console.error(e);renderLogin("Could not connect to the database. Check your internet and refresh.")}
+}
+</script>
+</body></html>

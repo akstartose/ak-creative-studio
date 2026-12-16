@@ -140,9 +140,9 @@ header{position:sticky;top:0;z-index:60;background:rgba(250,248,252,.88);backdro
   <div class="wrap">
     <div class="hero-grid">
       <div>
-        <p class="eyebrow">Creative Digital Agency <span class="rule"></span></p>
-        <h1>Creative that moves brands <em>forward.</em></h1>
-        <p class="hero-copy">We craft stunning visuals, high-converting ads and modern websites to help brands grow worldwide.</p>
+        <p class="eyebrow" id="c-hero-eyebrow">Creative Digital Agency <span class="rule"></span></p>
+        <h1 id="c-hero-title">Creative that moves brands <em>forward.</em></h1>
+        <p class="hero-copy" id="c-hero-copy">We craft stunning visuals, high-converting ads and modern websites to help brands grow worldwide.</p>
         <div class="hero-ctas">
           <a class="btn btn-primary" href="#work">Explore Our Work
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -439,8 +439,8 @@ section[id]{scroll-margin-top:92px}
     </div>
     <div class="about-copy">
       <p class="eyebrow">About the Studio</p>
-      <h2>A creative studio with a <em>global</em> mindset.</h2>
-      <p class="lead">AK Creative Studio is a worldwide creative and digital agency. We bring advertising, film craft and web development together under one roof, so your brand tells one powerful story everywhere it appears.</p>
+      <h2 id="c-about-title">A creative studio with a <em>global</em> mindset.</h2>
+      <p class="lead" id="c-about-copy">AK Creative Studio is a worldwide creative and digital agency. We bring advertising, film craft and web development together under one roof, so your brand tells one powerful story everywhere it appears.</p>
       <p class="lead">Our philosophy is simple: premium visuals earn attention, clear messaging earns trust, and a fast, beautiful website turns both into sales. We obsess over all three.</p>
       <div class="caps" aria-label="Studio capabilities">
         <span>UGC Video Ads</span><span>AI Product Ads</span><span>CGI Commercials</span>
@@ -492,12 +492,20 @@ section[id]{scroll-margin-top:92px}
   </div>
 </section>
 
+<!-- ================= TESTIMONIALS (from admin) ================= -->
+<section id="testimonials" style="padding-top:0;display:none">
+  <div class="wrap">
+    <div class="sec-head"><p class="eyebrow">Client Words</p><h2>What clients <em>say.</em></h2></div>
+    <div class="svc-grid" id="testiGrid"></div>
+  </div>
+</section>
+
 <!-- ================= CONTACT ================= -->
 <section id="contact" style="padding-top:0">
   <div class="wrap contact-grid">
     <div>
       <p class="eyebrow">Contact</p>
-      <h2 style="margin:1rem 0">Tell us about your <em>project.</em></h2>
+      <h2 style="margin:1rem 0" id="c-contact-title">Tell us about your <em>project.</em></h2>
       <p class="lead">Share a few details and we will reply with honest next steps — scope, timeline and what we would create for your brand.</p>
       <div class="wa-card">
         <div class="contact-row">
@@ -701,7 +709,7 @@ function renderProjects(){
   list.forEach(function(p){
     var card=document.createElement("button");card.className="card";card.type="button";
     card.setAttribute("aria-label","View project: "+p.title);
-    card.innerHTML='<span class="tag">Concept</span><img src="'+p.img+'" alt="'+p.alt+'" loading="lazy">'+
+    card.innerHTML=(p.concept===false?'':'<span class="tag">Concept</span>')+'<img src="'+p.img+'" alt="'+p.alt+'" loading="lazy">'+
       '<span class="shade"><span><b>'+p.title+'</b><span>'+p.cat+'</span></span>'+
       '<span class="go"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>';
     card.addEventListener("click",function(){openProject(p);});
@@ -737,7 +745,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeModals(
 function openProject(p){
   document.getElementById("mImg").src=p.img;
   document.getElementById("mImg").alt=p.alt;
-  document.getElementById("mCat").textContent=p.cat+" · Studio Concept";
+  document.getElementById("mCat").textContent=p.cat+(p.concept===false?"":" · Studio Concept");
   document.getElementById("mTitle").textContent=p.title;
   document.getElementById("mDesc").textContent=p.desc;
   document.getElementById("mMeta").innerHTML=p.services.map(function(s){return "<span>"+s+"</span>"}).join("");
@@ -836,6 +844,108 @@ document.getElementById("inquiryForm").addEventListener("submit",function(e){
 });
 
 document.getElementById("year").textContent=new Date().getFullYear();
+</script>
+<script>
+/* ---------- Live content from admin database (falls back to built-in) ---------- */
+(function(){
+ var KEY="AIzaSyC0-Anyjl6l04eCdJ4DjasQrWzkI8O55MQ";
+ var BASE="https://firestore.googleapis.com/v1/projects/channel-analyzer-d1bc2/databases/(default)/documents";
+ function val(f){
+  if(!f)return undefined;
+  if("stringValue" in f)return f.stringValue;
+  if("booleanValue" in f)return f.booleanValue;
+  if("integerValue" in f)return +f.integerValue;
+  if("doubleValue" in f)return f.doubleValue;
+  if("timestampValue" in f)return f.timestampValue;
+  if("arrayValue" in f)return (f.arrayValue.values||[]).map(val);
+  if("mapValue" in f)return fields(f.mapValue.fields||{});
+  return undefined;
+ }
+ function fields(fs){var o={};Object.keys(fs).forEach(function(k){o[k]=val(fs[k])});return o}
+ function getColl(name){
+  var q={structuredQuery:{from:[{collectionId:name}],
+   where:{fieldFilter:{field:{fieldPath:"status"},op:"EQUAL",value:{stringValue:"published"}}},limit:200}};
+  return fetch(BASE+":runQuery?key="+KEY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(q)})
+   .then(function(r){if(!r.ok)throw 0;return r.json()})
+   .then(function(rows){return rows.filter(function(r){return r.document}).map(function(r){var o=fields(r.document.fields||{});o.id=r.document.name.split("/").pop();return o})})
+   .catch(function(){return null});
+ }
+ function getDoc(path){
+  return fetch(BASE+"/"+path+"?key="+KEY).then(function(r){if(!r.ok)throw 0;return r.json()})
+   .then(function(j){return fields(j.fields||{})}).catch(function(){return null});
+ }
+ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+ /* Projects */
+ getColl("akcs_projects").then(function(list){
+  if(!list)return;
+  var pub=list.filter(function(p){return p.status==="published"}).sort(function(a,b){return (a.order||99)-(b.order||99)});
+  if(!pub.length)return;
+  PROJECTS.length=0;
+  pub.forEach(function(p){PROJECTS.push({id:p.id,title:p.title||"",cat:p.category||"",img:p.cover||"",alt:p.alt||p.title||"",desc:p.description||"",services:p.services||[],concept:p.concept!==false,videoUrl:p.videoUrl||"",gallery:p.gallery||[]})});
+  renderProjects();
+ });
+ /* Services */
+ getColl("akcs_services").then(function(list){
+  if(!list)return;
+  var pub=list.filter(function(s){return s.status==="published"}).sort(function(a,b){return (a.order||99)-(b.order||99)});
+  if(!pub.length)return;
+  var grid=document.getElementById("svcGrid");if(!grid)return;
+  grid.innerHTML="";
+  pub.forEach(function(s){
+   var el=document.createElement("article");el.className="svc";
+   el.innerHTML='<img src="'+esc(s.image||"")+'" alt="'+esc(s.alt||s.title)+'" loading="lazy"><div class="svc-body"><h3>'+esc(s.title)+"</h3><p>"+esc(s.description||"")+"</p><ul>"
+    +(s.points||[]).map(function(x){return "<li>"+esc(x)+"</li>"}).join("")
+    +'</ul><a href="#contact" data-service="'+esc(s.title)+'">Request this service</a></div>';
+   grid.appendChild(el);
+  });
+  grid.querySelectorAll("[data-service]").forEach(function(a){
+   a.addEventListener("click",function(){
+    var sel=document.getElementById("f-service"),want=a.getAttribute("data-service");
+    for(var i=0;i<sel.options.length;i++){if(sel.options[i].text===want){sel.selectedIndex=i;break}}
+   });
+  });
+ });
+ /* Testimonials */
+ getColl("akcs_testimonials").then(function(list){
+  if(!list)return;
+  var pub=list.filter(function(t){return t.status==="published"}).sort(function(a,b){return (a.order||99)-(b.order||99)});
+  if(!pub.length)return;
+  var sec=document.getElementById("testimonials"),grid=document.getElementById("testiGrid");
+  if(!sec||!grid)return;
+  grid.innerHTML=pub.map(function(t){
+   return '<article class="svc"><div class="svc-body">'
+    +(t.photo?'<img src="'+esc(t.photo)+'" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover;margin-bottom:12px">':"")
+    +'<p style="font-size:1.05rem">“'+esc(t.quote)+'”</p><h3>'+esc(t.name)+"</h3><p>"+esc(t.company||"")+"</p></div></article>";
+  }).join("");
+  sec.style.display="";
+ });
+ /* Content */
+ getDoc("akcs_content/home").then(function(c){
+  if(!c)return;
+  var map={"c-hero-eyebrow":c.heroEyebrow,"c-hero-title":c.heroTitle,"c-hero-copy":c.heroCopy,
+   "c-about-title":c.aboutTitle,"c-about-copy":c.aboutCopy,"c-contact-title":c.contactTitle};
+  Object.keys(map).forEach(function(id){var el=document.getElementById(id);if(el&&map[id])el.textContent=map[id]});
+ });
+ /* Settings: branding, SEO, contact links, maintenance */
+ getDoc("akcs_settings/site").then(function(s){
+  if(!s)return;
+  if(s.seoTitle)document.title=s.seoTitle;
+  if(s.seoDescription){var m=document.querySelector('meta[name="description"]');if(m)m.setAttribute("content",s.seoDescription)}
+  if(s.accent)document.documentElement.style.setProperty("--purple-2",s.accent);
+  if(s.brandColor)document.documentElement.style.setProperty("--purple",s.brandColor);
+  if(s.logoUrl)document.querySelectorAll(".logo-img").forEach(function(img){img.src=s.logoUrl});
+  if(s.whatsapp)document.querySelectorAll('a[href^="https://wa.me/"]').forEach(function(a){
+   a.href="https://wa.me/"+String(s.whatsapp).replace(/[^0-9]/g,"")+"?text="+encodeURIComponent("Hello AK Creative Studio, I would like to discuss a project.")});
+  if(s.businessEmail)document.querySelectorAll('a[href^="mailto:"]').forEach(function(a){
+   a.href="mailto:"+s.businessEmail+"?subject="+encodeURIComponent("Project inquiry — AK Creative Studio")});
+  if(s.instagram)document.querySelectorAll('a[href*="instagram.com"]').forEach(function(a){a.href=s.instagram});
+  if(s.maintenance&&s.maintenanceNote){
+   var bar=document.createElement("div");
+   bar.style.cssText="position:fixed;left:12px;right:12px;bottom:86px;z-index:60;background:#2a1060;color:#fff;border-radius:16px;padding:14px 18px;text-align:center;font-weight:700;box-shadow:0 16px 40px rgba(0,0,0,.3)";
+   bar.textContent=s.maintenanceNote;document.body.appendChild(bar);
+  }
+ });
+})();
 </script>
 </body>
 </html>
