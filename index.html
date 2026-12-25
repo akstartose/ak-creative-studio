@@ -630,6 +630,7 @@ img,video,iframe{max-width:100%}
         <div class="form-grid">
           <div class="field"><label for="f-name">Full name *</label><input id="f-name" name="name" autocomplete="name" placeholder="Your name"><span class="err">Please enter your name.</span></div>
           <div class="field"><label for="f-email">Email *</label><input id="f-email" name="email" type="email" autocomplete="email" placeholder="you@brand.com"><span class="err">Please enter a valid email.</span></div>
+          <div class="field"><label for="f-whatsapp">WhatsApp Number *</label><input id="f-whatsapp" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="+92 3XX XXXXXXX"><span class="err">Please enter a valid WhatsApp number with country code.</span></div>
           <div class="field"><label for="f-company">Company / Brand</label><input id="f-company" name="company" autocomplete="organization" placeholder="Brand name"></div>
           <div class="field"><label for="f-country">Country *</label><input id="f-country" name="country" autocomplete="country-name" placeholder="Your country"><span class="err">Please enter your country.</span></div>
           <div class="field"><label for="f-service">Required service *</label>
@@ -760,6 +761,7 @@ img,video,iframe{max-width:100%}
         <div class="form-grid">
           <div class="field"><label for="r-name">Full name *</label><input id="r-name" name="name" autocomplete="name" placeholder="Your name"><span class="err">Please enter your name.</span></div>
           <div class="field"><label for="r-email">Email *</label><input id="r-email" name="email" type="email" autocomplete="email" placeholder="you@brand.com"><span class="err">Please enter a valid email.</span></div>
+          <div class="field"><label for="r-whatsapp">WhatsApp Number *</label><input id="r-whatsapp" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="+92 3XX XXXXXXX"><span class="err">Please enter a valid WhatsApp number with country code.</span></div>
           <div class="field"><label for="r-company">Company / Brand</label><input id="r-company" name="company" autocomplete="organization" placeholder="Brand name"></div>
           <div class="field"><label for="r-country">Country *</label><input id="r-country" name="country" autocomplete="country-name" placeholder="Your country"><span class="err">Please enter your country.</span></div>
           <div class="field"><label for="r-service">Required service *</label>
@@ -1004,6 +1006,7 @@ document.getElementById("refForm").addEventListener("submit",function(e){
   var checks=[
     ["r-name",v("r-name").length>1],
     ["r-email",/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("r-email"))],
+    ["r-whatsapp",(function(x){var d=x.replace(/\D/g,"");return /^\+?[0-9\s\-()]+$/.test(x)&&d.length>=7&&d.length<=15;})(v("r-whatsapp"))],
     ["r-country",v("r-country").length>1],
     ["r-service",v("r-service")!==""],
     ["r-desc",v("r-desc").length>=10]
@@ -1027,7 +1030,7 @@ document.getElementById("refForm").addEventListener("submit",function(e){
     name:{stringValue:v("r-name")},email:{stringValue:v("r-email")},
     company:{stringValue:v("r-company")},country:{stringValue:v("r-country")},
     service:{stringValue:v("r-service")},budget:{stringValue:v("r-budget")},
-    description:{stringValue:"[Wants something like: "+currentRef.title+" ("+currentRef.cat+")]\n\n"+v("r-desc")},
+    description:{stringValue:"WhatsApp: "+v("r-whatsapp")+"\n[Wants something like: "+currentRef.title+" ("+currentRef.cat+")]\n\n"+v("r-desc")},
     reference:{stringValue:refLine+(userLinks?"\nCustomer reference links: "+userLinks:"")},
     status:{stringValue:"New"},note:{stringValue:""},
     createdAt:{timestampValue:now.toISOString()},at:{integerValue:String(now.getTime())}
@@ -1045,7 +1048,7 @@ document.getElementById("refForm").addEventListener("submit",function(e){
     error.classList.add("show");
   }).finally(function(){refSubmitting=false;btn.disabled=false;btn.innerHTML=btnText;});
 });
-["r-name","r-email","r-country","r-service","r-desc"].forEach(function(id){
+["r-name","r-email","r-whatsapp","r-country","r-service","r-desc"].forEach(function(id){
   document.getElementById(id).addEventListener("input",function(){
     this.closest(".field").classList.remove("invalid");
   });
@@ -1095,6 +1098,7 @@ document.getElementById("inquiryForm").addEventListener("submit",function(e){
   var checks=[
     ["f-name",v("f-name").length>1],
     ["f-email",/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("f-email"))],
+    ["f-whatsapp",(function(x){var d=x.replace(/\D/g,"");return /^\+?[0-9\s\-()]+$/.test(x)&&d.length>=7&&d.length<=15;})(v("f-whatsapp"))],
     ["f-country",v("f-country").length>1],
     ["f-service",v("f-service")!==""],
     ["f-desc",v("f-desc").length>=10]
@@ -1114,7 +1118,7 @@ document.getElementById("inquiryForm").addEventListener("submit",function(e){
     name:{stringValue:v("f-name")},email:{stringValue:v("f-email")},
     company:{stringValue:v("f-company")},country:{stringValue:v("f-country")},
     service:{stringValue:v("f-service")},budget:{stringValue:v("f-budget")},
-    description:{stringValue:v("f-desc")},reference:{stringValue:v("f-ref")},
+    description:{stringValue:"WhatsApp: "+v("f-whatsapp")+"\n\n"+v("f-desc")},reference:{stringValue:v("f-ref")},
     status:{stringValue:"New"},note:{stringValue:""},
     createdAt:{timestampValue:now.toISOString()},at:{integerValue:String(now.getTime())}
   };
@@ -1127,7 +1131,7 @@ document.getElementById("inquiryForm").addEventListener("submit",function(e){
     error.classList.add("show");
   }).finally(function(){btn.disabled=false;btn.innerHTML=btnText;});
 });
-["f-name","f-email","f-country","f-service","f-desc"].forEach(function(id){
+["f-name","f-email","f-whatsapp","f-country","f-service","f-desc"].forEach(function(id){
   document.getElementById(id).addEventListener("input",function(){
     this.closest(".field").classList.remove("invalid");
   });
