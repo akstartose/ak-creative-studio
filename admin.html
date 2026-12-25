@@ -4,6 +4,40 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Admin — AK Creative Studio</title>
 <link rel="icon" href="logo.jpg">
+<meta name="color-scheme" content="light dark">
+<script>
+/* Auto theme: dark 7:00 PM-7:00 AM local, light 7:00 AM-7:00 PM. Manual toggle overrides until next 7am/7pm boundary. ?theme=dark|light forces (test hook). */
+(function(){
+ function autoTheme(){var h=new Date().getHours();return (h>=19||h<7)?"dark":"light"}
+ function nextBoundary(){var d=new Date(),b=new Date(d);if(d.getHours()>=19){b.setDate(b.getDate()+1);b.setHours(7,0,0,0)}else if(d.getHours()<7){b.setHours(7,0,0,0)}else{b.setHours(19,0,0,0)}return b.getTime()}
+ var forced=new URLSearchParams(location.search).get("theme");
+ if(forced!=="dark"&&forced!=="light")forced=null;
+ window.__akcsThemeForced=forced;
+ function current(){
+  if(forced)return forced;
+  try{var o=JSON.parse(localStorage.getItem("akcs-theme-override")||"null");
+   if(o&&(o.theme==="dark"||o.theme==="light")&&o.until>Date.now())return o.theme;
+   if(o)localStorage.removeItem("akcs-theme-override");
+  }catch(e){}
+  return autoTheme();
+ }
+ window.akcsApplyTheme=function(){
+  var t=current();document.documentElement.setAttribute("data-theme",t);
+  var btn=document.getElementById("themeToggle");
+  if(btn){var manual=false;try{var o=JSON.parse(localStorage.getItem("akcs-theme-override")||"null");manual=!!(o&&o.until>Date.now())}catch(e){}
+   btn.innerHTML=(t==="dark"?"☀️ Light mode":"🌙 Dark mode")+(forced?" (test)":manual?" (manual)":" (auto)");
+   btn.setAttribute("aria-label","Switch to "+(t==="dark"?"light":"dark")+" mode");}
+  return t;
+ };
+ window.akcsToggleTheme=function(){
+  var next=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";
+  try{localStorage.setItem("akcs-theme-override",JSON.stringify({theme:next,until:nextBoundary()}))}catch(e){}
+  window.akcsApplyTheme();
+ };
+ window.akcsApplyTheme();
+ setInterval(function(){window.akcsApplyTheme()},30000);
+})();
+</script>
 <style>
 :root{--ivory:#faf8fc;--paper:#fff;--ink:#17131f;--muted:#6b6478;--purple:#5b21b6;--purple2:#7c3aed;--deep:#2a1060;--lav:#ede7fb;--lav2:#f4f0fd;--line:#e7e0f3;--radius:18px;--shadow:0 14px 36px rgba(60,30,130,.10)}
 *{box-sizing:border-box}html,body{margin:0;padding:0}body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(160deg,#f6f2fd,#faf8fc 45%,#f3edfc);color:var(--ink);min-height:100vh}
@@ -49,7 +83,7 @@ textarea{min-height:84px;resize:vertical}label{display:block;font-size:13px;font
 .seg{display:inline-flex;background:var(--lav2);border:1px solid var(--line);border-radius:999px;padding:4px}
 .seg button{border:0;background:none;padding:8px 16px;border-radius:999px;font-weight:700;color:#5d576e;min-height:38px}
 .seg button.on{background:#fff;color:var(--purple);box-shadow:0 3px 10px rgba(60,30,130,.14)}
-.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid #f0ebfa;font-size:14px;vertical-align:middle}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:middle}
 th{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:#9a92ad}
 .thumb{width:64px;height:48px;object-fit:cover;border-radius:10px;background:var(--lav)}
 .row-actions{display:flex;gap:7px;flex-wrap:wrap}
@@ -96,6 +130,52 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:#9a92ad}
 .mini-preview{border:1.5px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
 .mini-preview .mp-hero{padding:26px;background:linear-gradient(150deg,#f6f2fd,#ede7fb)}
 .mini-preview h3{font-size:26px;margin:6px 0}.mini-preview h3 em{color:var(--purple);font-family:Georgia,serif}
+/* reference inquiry */
+.ref-badge{display:flex;gap:8px;align-items:flex-start;background:linear-gradient(135deg,var(--lav),var(--lav2));border:1.5px solid var(--purple2);color:var(--deep);border-radius:13px;padding:9px 12px;margin:10px 0;font-size:13.5px;line-height:1.45}
+.ref-badge b{font-size:14px}.ref-badge .ref-ico{flex:none;font-size:16px;line-height:1.3}
+.ref-badge .ref-cat{display:block;color:var(--muted);font-size:12px;font-weight:700}
+.ref-section{background:linear-gradient(150deg,var(--lav2),var(--lav));border:1.5px solid var(--purple2);border-radius:16px;padding:16px;margin:14px 0}
+.ref-section .ref-label{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--purple)}
+.ref-section h4{margin:5px 0 2px;font-size:19px;line-height:1.3}
+.ref-section .ref-full{white-space:pre-wrap;word-break:break-word;font-size:13.5px;color:var(--muted);margin:10px 0 0}
+.ref-links{margin:10px 0 0;padding:0;list-style:none}.ref-links li{margin:5px 0;word-break:break-all;font-size:14px}
+.theme-toggle{margin:2px 0 4px}
+/* dark mode (auto 7pm-7am, or manual) */
+html[data-theme="dark"]{--ivory:#141021;--paper:#1e1832;--ink:#f4f0fc;--muted:#b8aed2;--purple:#c4b5fd;--purple2:#8b5cf6;--deep:#e9e2ff;--lav:#2e2350;--lav2:#251b42;--line:#3a2d5e;--shadow:0 14px 36px rgba(0,0,0,.45)}
+html[data-theme="dark"] body{background:linear-gradient(160deg,#171126,#100b1e 45%,#1a1230)}
+html[data-theme="dark"] a{color:#c4b5fd}
+html[data-theme="dark"] .btn{background:linear-gradient(135deg,#8b5cf6,#6d28d9);color:#fff}
+html[data-theme="dark"] .btn.ghost{background:var(--lav);color:#e9e2ff}
+html[data-theme="dark"] .btn.white{background:#251b42;color:#e9e2ff;border-color:var(--line)}
+html[data-theme="dark"] .btn.danger{background:#451a1a;color:#fca5a5}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#171126;color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] label{color:#dcd3f2}
+html[data-theme="dark"] .badge{background:var(--lav);color:#d8ccff}
+html[data-theme="dark"] .badge.green{background:#14301f;color:#86efac}
+html[data-theme="dark"] .badge.amber{background:#3a2a0d;color:#fcd34d}
+html[data-theme="dark"] .badge.grey{background:#2a2440;color:#c9c2de}
+html[data-theme="dark"] .badge.red{background:#451a1a;color:#fca5a5}
+html[data-theme="dark"] .badge.blue{background:#172a4a;color:#93c5fd}
+html[data-theme="dark"] .sidebar{background:rgba(24,17,42,.97)}
+html[data-theme="dark"] .nav-sec{color:#8f84b3}
+html[data-theme="dark"] .nav-item{color:#d8d0ee}
+html[data-theme="dark"] .nav-item:hover{background:var(--lav2)}
+html[data-theme="dark"] .nav-item.on{background:linear-gradient(135deg,#8b5cf6,#6d28d9);color:#fff}
+html[data-theme="dark"] .burger{background:#251b42;color:var(--ink)}
+html[data-theme="dark"] .seg button{color:#b8aed2}
+html[data-theme="dark"] .seg button.on{background:#3a2d5e;color:#e9e2ff}
+html[data-theme="dark"] th{color:#9d92c2}
+html[data-theme="dark"] th,html[data-theme="dark"] td{border-bottom-color:#2c2149}
+html[data-theme="dark"] .folder,html[data-theme="dark"] .asset,html[data-theme="dark"] .kcard,html[data-theme="dark"] .inq{background:var(--paper)}
+html[data-theme="dark"] .kcol{background:rgba(37,27,66,.55)}
+html[data-theme="dark"] .modal-box{background:var(--paper);color:var(--ink)}
+html[data-theme="dark"] .confirm-box{background:linear-gradient(160deg,#251b42,#1a1230)}
+html[data-theme="dark"] .mini-preview{background:#171126}
+html[data-theme="dark"] .mini-preview .mp-hero{background:linear-gradient(150deg,#251b42,#2e2350)}
+html[data-theme="dark"] .err{background:#3a1414;color:#fca5a5;border-color:#7f1d1d}
+html[data-theme="dark"] .ok{background:#10281a;color:#86efac;border-color:#166534}
+html[data-theme="dark"] .toast{background:#3a2d5e;color:#fff}
+html[data-theme="dark"] .ref-badge{color:#e9e2ff}
 @media(max-width:1020px){.grid2,.grid-eq{grid-template-columns:1fr}}
 @media(max-width:860px){
  .shell{grid-template-columns:1fr}.burger{display:block}
@@ -187,6 +267,7 @@ function loadDemo(){
   {id:"demo-m3",name:"cgi-lipstick.jpg",folder:"Beauty",dataUrl:demoImg("#ec4899","#4c1d95","CGI"),size:196000,createdAt:Date.now()-3*864e5}];
  var now=Date.now();
  DB.inquiries=[
+  {id:"demo-i0",name:"Fatima Noor (TEST)",email:"fatima@example.com",company:"Noor Cosmetics",country:"Pakistan",service:"AI Product Advertisements",budget:"$250 – $500",description:"[Wants something like: Beauty Advertisement — Video Slot 03 (Beauty Advertisements)]\n\nI loved this beauty video style. Please make a similar one for our vitamin C serum, same premium look.",reference:"Project: Beauty Advertisement — Video Slot 03 (Beauty Advertisements) — customer wants a similar video\nCustomer reference links: https://example.com/my-serum",status:"New",note:"",at:now-18e5,createdAt:new Date(now-18e5).toISOString()},
   {id:"demo-i1",name:"Ayesha Khan (TEST)",email:"ayesha@example.com",company:"Glow Skin",country:"Pakistan",service:"UGC Video Ads",budget:"$250 – $500",description:"We need three UGC ads for our serum launch next month.",reference:"",status:"New",note:"",at:now-36e5,createdAt:new Date(now-36e5).toISOString()},
   {id:"demo-i2",name:"Omar Farooq (TEST)",email:"omar@example.com",company:"OF Store",country:"UAE",service:"E-commerce Stores",budget:"$500 – $1,000",description:"Online store for watches with global checkout.",reference:"",status:"Contacted",note:"Sent portfolio link.",at:now-2*864e5,createdAt:new Date(now-2*864e5).toISOString()},
   {id:"demo-i3",name:"Sara Lee (TEST)",email:"sara@example.com",company:"Lee Beauty",country:"USA",service:"AI Product Advertisements",budget:"$1,000+",description:"AI product visuals for a lipstick range.",reference:"",status:"Converted",note:"",at:now-9*864e5,createdAt:new Date(now-9*864e5).toISOString()},
@@ -292,6 +373,7 @@ function renderShell(){
  $("app").innerHTML='<div class="scrim" id="scrim"></div><div class="shell">'
  +'<aside class="sidebar" id="sidebar"><div class="brand"><img src="'+esc(logo)+'" alt=""><div><b>AK Creative Studio</b><span class="badge green">ADMIN</span>'+(DEMO?' <span class="badge amber">TEST DEMO</span>':"")+'</div></div>'
  +navHtml()
+ +'<div class="nav-sec">Appearance</div><button class="nav-item theme-toggle" id="themeToggle" type="button" onclick="akcsToggleTheme()">🌙 Dark mode (auto)</button><p class="small muted" style="padding:0 10px 4px">Auto: dark 7 PM – 7 AM, light 7 AM – 7 PM.</p>'
  +'<div class="nav-sec">Account</div>'
  +'<a class="nav-item" href="index.html" target="_blank" rel="noopener" style="text-decoration:none">'+icon("M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z")+'View Live Website</a>'
  +(DEMO?"":'<button class="nav-item" id="logoutBtn">'+icon("M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9")+"Logout</button>")
@@ -301,6 +383,7 @@ function renderShell(){
  $("burger").addEventListener("click",function(){$("sidebar").classList.add("open");$("scrim").classList.add("on")});
  $("scrim").addEventListener("click",closeSidebar);
  var lo=$("logoutBtn");if(lo)lo.addEventListener("click",function(){auth.signOut()});
+ if(window.akcsApplyTheme)akcsApplyTheme();
  renderPage();
 }
 function closeSidebar(){var s=$("sidebar");if(s)s.classList.remove("open");var sc=$("scrim");if(sc)sc.classList.remove("on")}
@@ -330,10 +413,10 @@ function pgOverview(){
  $("page").innerHTML=
   statCards([[DB.projects.length,"Total Projects"],[pub,"Published Projects"],[draft,"Draft Projects"],[newInq,"New Inquiries"],[DB.inquiries.length,"Total Inquiries"],[DB.services.filter(function(s){return s.status==="published"}).length,"Published Services"],[DB.media.length,"Media Files"],[DB.testimonials.filter(function(t){return t.status==="published"}).length,"Published Testimonials"]])
   +'<div class="grid2"><div class="card"><h3 style="margin-top:0">Latest Inquiries</h3>'
-  +(latest.length?latest.map(function(i){return '<div style="display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #f0ebfa"><div style="flex:1;min-width:0"><b>'+esc(i.name)+'</b><div class="muted small">'+esc(i.service)+" · "+esc(i.country)+" · "+fmtDate(i.at||i.createdAt)+"</div></div>"+statusBadge(i.status)+"</div>"}).join(""):'<p class="muted">No inquiries yet. New website inquiries will appear here.</p>')
+  +(latest.length?latest.map(function(i){return '<div style="display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)"><div style="flex:1;min-width:0"><b>'+esc(i.name)+'</b><div class="muted small">'+esc(i.service)+" · "+esc(i.country)+" · "+fmtDate(i.at||i.createdAt)+"</div>"+refBadge(i)+"</div>"+statusBadge(i.status)+"</div>"}).join(""):'<p class="muted">No inquiries yet. New website inquiries will appear here.</p>')
   +'<button class="btn ghost small" style="margin-top:14px" onclick="go(\'inquiries\')">Open Inquiries</button></div>'
   +'<div class="card"><h3 style="margin-top:0">Recent Activity</h3>'
-  +(DB.activity.length?DB.activity.slice(0,7).map(function(a){return '<div style="padding:9px 0;border-bottom:1px solid #f0ebfa"><b class="small">'+esc(a.action)+'</b><div class="muted small">'+esc(a.detail)+" · "+fmtDate(a.at)+"</div></div>"}).join(""):'<p class="muted">No admin activity recorded yet.</p>')
+  +(DB.activity.length?DB.activity.slice(0,7).map(function(a){return '<div style="padding:9px 0;border-bottom:1px solid var(--line)"><b class="small">'+esc(a.action)+'</b><div class="muted small">'+esc(a.detail)+" · "+fmtDate(a.at)+"</div></div>"}).join(""):'<p class="muted">No admin activity recorded yet.</p>')
   +"</div></div>"
   +'<div class="card" style="margin-top:16px"><h3 style="margin-top:0">Recent Projects</h3>'
   +(recent.length?'<div class="table-wrap"><table><tr><th></th><th>Project</th><th>Category</th><th>Status</th><th>Updated</th></tr>'
@@ -555,6 +638,38 @@ function pgMedia(){
 }
 /* ---------- inquiries ---------- */
 function inqDate(i){return i.at||(i.createdAt?new Date(i.createdAt).getTime():0)}
+function parseRef(i){
+ var ref=String(i.reference||""),desc=String(i.description||""),links=[];
+ var lm=ref.match(/Customer reference links:\s*([\s\S]*)$/);
+ var linkText=lm?lm[1]:"";
+ (linkText.match(/https?:\/\/[^\s]+/g)||[]).forEach(function(u){links.push(u.replace(/[),.]+$/,""))});
+ var pm=ref.match(/^Project:\s*(.+?)\s*\(([^)]*)\)\s*[—-]\s*customer wants a similar video/m);
+ if(!pm){var dm=desc.match(/^\[Wants something like:\s*(.+?)\s*\(([^)]*)\)\]/);if(dm)pm=dm}
+ if(pm)return{kind:"project",title:pm[1].trim(),category:pm[2].trim(),links:links,raw:ref};
+ var sm=ref.match(/^Service:\s*(.+?)\s*[—-]\s*customer requested this service/m);
+ if(sm)return{kind:"service",title:sm[1].trim(),category:"",links:links,raw:ref};
+ if(/^https?:\/\/\S+$/.test(ref.trim()))return{kind:"link",title:"",category:"",links:[ref.trim()],raw:ref};
+ if(ref.trim())return{kind:"text",title:"",category:"",links:links,raw:ref};
+ return null;
+}
+function refBadge(i){
+ var r=parseRef(i);if(!r||(r.kind!=="project"&&r.kind!=="service"))return "";
+ if(r.kind==="project")return '<div class="ref-badge"><span class="ref-ico">🎬</span><span>Wants something like: <b>'+esc(r.title)+"</b>"+(r.category?'<span class="ref-cat">'+esc(r.category)+"</span>":"")+"</span></div>";
+ return '<div class="ref-badge"><span class="ref-ico">🛎️</span><span>Requested service: <b>'+esc(r.title)+"</b></span></div>";
+}
+function refLinksHtml(r){
+ if(!r||!r.links.length)return "";
+ return '<ul class="ref-links">'+r.links.map(function(u){return '<li>🔗 <a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(u)+"</a></li>"}).join("")+"</ul>";
+}
+function refSection(i){
+ var r=parseRef(i);if(!r)return "";
+ if(r.kind==="project"||r.kind==="service"){
+  return '<div class="ref-section"><div class="ref-label">'+(r.kind==="project"?"🎬 Reference Project — customer wants a similar video":"🛎️ Requested Service")+"</div>"
+   +"<h4>"+esc(r.title)+"</h4>"+(r.category?'<div class="muted small">'+esc(r.category)+"</div>":"")
+   +(r.raw?'<p class="ref-full">'+esc(r.raw)+"</p>":"")+refLinksHtml(r)+"</div>";
+ }
+ return '<div class="ref-section"><div class="ref-label">Reference</div>'+(r.raw&&r.kind==="text"?'<p class="ref-full">'+esc(r.raw)+"</p>":"")+refLinksHtml(r)+"</div>";
+}
 function pgInquiries(){
  $("topActions").innerHTML='<div class="seg"><button id="iv-list" class="'+(inqView==="list"?"on":"")+'">List</button><button id="iv-board" class="'+(inqView==="board"?"on":"")+'">Board</button></div><button class="btn ghost" id="inqCsv">Export CSV</button>';
  $("iv-list").onclick=function(){inqView="list";renderShell()};
@@ -562,12 +677,12 @@ function pgInquiries(){
  $("inqCsv").onclick=exportInquiriesCsv;
  var counts=STATUSES.map(function(s){return [DB.inquiries.filter(function(i){return i.status===s}).length,s]});
  $("page").innerHTML=statCards([[DB.inquiries.length,"Total Inquiries"]].concat(counts))
-  +'<div class="toolbar"><input class="grow" id="iq-search" placeholder="Search name, email, company, service…">'
+  +'<div class="toolbar"><input class="grow" id="iq-search" placeholder="Search name, email, company, service, reference project…">'
   +'<select id="iq-filter"><option value="">All statuses</option>'+STATUSES.map(function(s){return "<option>"+s+"</option>"}).join("")+"</select></div>"
   +'<div id="iq-body"></div>';
  function filtered(){
   var q=$("iq-search").value.toLowerCase(),f=$("iq-filter").value;
-  return DB.inquiries.filter(function(i){return(!f||i.status===f)&&(!q||(i.name+" "+i.email+" "+(i.company||"")+" "+i.service+" "+i.country).toLowerCase().indexOf(q)>-1)});
+  return DB.inquiries.filter(function(i){return(!f||i.status===f)&&(!q||(i.name+" "+i.email+" "+(i.company||"")+" "+i.service+" "+i.country+" "+(i.reference||"")+" "+(i.description||"")).toLowerCase().indexOf(q)>-1)});
  }
  function statusSelect(i){return '<select data-istatus="'+i.id+'" aria-label="Lead status">'+STATUSES.map(function(s){return '<option'+(s===i.status?" selected":"")+">"+s+"</option>"}).join("")+"</select>"}
  function draw(){
@@ -577,7 +692,7 @@ function pgInquiries(){
    body.innerHTML='<div class="kanban">'+STATUSES.map(function(s){
     var col=list.filter(function(i){return i.status===s});
     return '<div class="kcol" data-kcol="'+esc(s)+'"><h3>'+esc(s)+'<span class="badge">'+col.length+"</span></h3>"
-     +col.map(function(i){return '<div class="kcard" draggable="true" data-kcard="'+i.id+'"><b>'+esc(i.name)+'</b><span class="muted small">'+esc(i.company||"")+"<br>"+esc(i.service)+"<br>"+esc(i.country)+" · "+esc(i.budget||"")+"<br>"+fmtDate(inqDate(i))+"</span>"+statusSelect(i)
+     +col.map(function(i){return '<div class="kcard" draggable="true" data-kcard="'+i.id+'"><b>'+esc(i.name)+"</b>"+refBadge(i)+'<span class="muted small">'+esc(i.company||"")+"<br>"+esc(i.service)+"<br>"+esc(i.country)+" · "+esc(i.budget||"")+"<br>"+fmtDate(inqDate(i))+"</span>"+statusSelect(i)
       +'<div class="row-actions" style="margin-top:9px"><button class="btn ghost small" data-idetail="'+i.id+'">Details</button></div></div>'}).join("")
      +(col.length?"":'<p class="muted small" style="text-align:center">Drop leads here</p>')+"</div>";
    }).join("")+"</div><p class=\"muted small\">Tip: drag a card to another column, or use its status menu — on phones the menu is easiest.</p>";
@@ -587,10 +702,11 @@ function pgInquiries(){
      +'<div class="kv"><div><span>Email</span><a href="mailto:'+esc(i.email)+'">'+esc(i.email)+'</a></div>'
      +'<div><span>Company</span>'+esc(i.company||"—")+'</div><div><span>Country</span>'+esc(i.country)+'</div>'
      +'<div><span>Service</span>'+esc(i.service)+'</div><div><span>Budget</span>'+esc(i.budget||"—")+"</div></div>"
-     +'<p style="margin:6px 0">'+esc(i.description)+"</p>"
-     +(i.reference?'<p class="small">Reference: <a href="'+esc(i.reference)+'" target="_blank" rel="noopener">'+esc(i.reference)+"</a></p>":"")
+     +refBadge(i)
+     +'<p style="margin:6px 0;white-space:pre-wrap">'+esc(i.description)+"</p>"
+     +(function(){var r=parseRef(i);return r?refLinksHtml(r):""})()
      +'<label>Private note</label><textarea data-inote="'+i.id+'" placeholder="Only you can see this note…">'+esc(i.note||"")+"</textarea>"
-     +'<div class="row-actions" style="margin-top:11px"><button class="btn ghost small" data-isave="'+i.id+'">Save Note</button>'
+     +'<div class="row-actions" style="margin-top:11px"><button class="btn small" data-idetail="'+i.id+'">Details</button><button class="btn ghost small" data-isave="'+i.id+'">Save Note</button>'
      +'<a class="btn white small" href="mailto:'+esc(i.email)+'">Reply by Email</a>'
      +'<button class="btn danger small" data-idel="'+i.id+'">Delete</button></div></div>';
    }).join("");
@@ -617,7 +733,8 @@ function bindInqActions(redraw){
   var i=DB.inquiries.find(function(x){return x.id===b.getAttribute("data-idetail")});
   $("modalBox").innerHTML='<h3 style="margin-top:0">'+esc(i.name)+" "+statusBadge(i.status)+'</h3>'
    +'<div class="kv"><div><span>Email</span>'+esc(i.email)+'</div><div><span>Company</span>'+esc(i.company||"—")+'</div><div><span>Country</span>'+esc(i.country)+'</div><div><span>Service</span>'+esc(i.service)+'</div><div><span>Budget</span>'+esc(i.budget||"—")+'</div><div><span>Date</span>'+fmtDate(inqDate(i))+"</div></div>"
-   +"<p>"+esc(i.description)+"</p>"+(i.reference?'<p class="small">Reference: '+esc(i.reference)+"</p>":"")
+   +refSection(i)
+   +'<p style="white-space:pre-wrap">'+esc(i.description)+"</p>"
    +'<label>Private note</label><textarea id="md-note">'+esc(i.note||"")+'</textarea>'
    +'<div class="row-actions" style="margin-top:14px"><button class="btn" id="md-save">Save Note</button><a class="btn ghost" href="mailto:'+esc(i.email)+'">Reply by Email</a><button class="btn white" onclick="closeModal()">Close</button></div>';
   $("modal").classList.add("open");
