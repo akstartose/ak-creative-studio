@@ -119,6 +119,25 @@ header{position:sticky;top:0;z-index:60;background:rgba(250,248,252,.88);backdro
 .sb-arrow{display:grid;place-items:center;padding:0 1.3rem}
 .sb-arrow a{width:52px;height:52px;border-radius:50%;background:var(--purple);color:#fff;display:grid;place-items:center;transition:.2s}
 .sb-arrow a:hover{background:var(--purple-2);transform:translateX(3px)}
+/* ---------- Reference inquiry modal (request something like this) ---------- */
+.modal.ref-modal{z-index:120}
+.ref-box{max-width:780px}
+.ref-body{padding:1.6rem 2rem 2rem}
+.ref-back{display:inline-flex;align-items:center;gap:.45rem;min-height:44px;font-weight:800;color:var(--purple);padding:.4rem .2rem}
+.ref-back:hover{color:var(--purple-2)}
+.ref-head{display:flex;gap:1.1rem;align-items:center;background:var(--lav-2);border:1px solid var(--line);border-radius:18px;padding:1rem;margin:.4rem 0 1.4rem}
+.ref-head img{width:128px;height:88px;object-fit:cover;border-radius:12px;flex:none}
+.ref-head .ref-kicker{font-size:.74rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--purple)}
+.ref-head h3{font-size:1.25rem;letter-spacing:-.01em;margin:.25rem 0}
+.ref-head p{color:var(--muted);font-size:.92rem}
+.ref-body .form-note{color:var(--muted);font-size:.9rem;margin-top:.9rem}
+.ref-done{margin-top:1.1rem;width:100%;justify-content:center}
+@media (max-width:560px){
+  .ref-body{padding:1.2rem 1.15rem 1.6rem}
+  .ref-head{gap:.85rem;padding:.85rem}
+  .ref-head img{width:88px;height:72px}
+  .ref-head h3{font-size:1.08rem}
+}
 </style>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-EBHDXSNQLT"></script>
@@ -713,11 +732,61 @@ img,video,iframe{max-width:100%}
       <h3 id="mTitle"></h3>
       <p id="mDesc"></p>
       <div class="m-meta" id="mMeta"></div>
-      <a class="btn btn-primary" href="#contact" data-close-link>Request Something Like This
+      <button class="btn btn-primary" type="button" id="mRequestBtn">Request Something Like This
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-      </a>
+      </button>
       <h4 style="margin-top:2rem;font-size:1rem">Related Projects</h4>
       <div class="related" id="mRelated"></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- Reference inquiry modal: opens over the project modal, reference stays visible -->
+<div class="modal ref-modal" id="refModal" role="dialog" aria-modal="true" aria-labelledby="rTitle">
+  <div class="modal-box ref-box">
+    <button class="m-close" id="rClose" aria-label="Close request form"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <div class="ref-body">
+      <button class="ref-back" type="button" id="rBack"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> Back to project</button>
+      <div class="ref-head">
+        <img id="rImg" src="" alt="">
+        <div>
+          <p class="ref-kicker" id="rKicker">You are requesting something like this</p>
+          <h3 id="rTitle"></h3>
+          <p id="rCat"></p>
+        </div>
+      </div>
+      <form id="refForm" novalidate>
+        <div class="form-grid">
+          <div class="field"><label for="r-name">Full name *</label><input id="r-name" name="name" autocomplete="name" placeholder="Your name"><span class="err">Please enter your name.</span></div>
+          <div class="field"><label for="r-email">Email *</label><input id="r-email" name="email" type="email" autocomplete="email" placeholder="you@brand.com"><span class="err">Please enter a valid email.</span></div>
+          <div class="field"><label for="r-company">Company / Brand</label><input id="r-company" name="company" autocomplete="organization" placeholder="Brand name"></div>
+          <div class="field"><label for="r-country">Country *</label><input id="r-country" name="country" autocomplete="country-name" placeholder="Your country"><span class="err">Please enter your country.</span></div>
+          <div class="field"><label for="r-service">Required service *</label>
+            <select id="r-service" name="service">
+              <option value="">Select a service…</option>
+              <option>AI UGC-Style Video Ads</option><option>AI Product Advertisements</option>
+              <option>Product Commercials</option><option>CGI Advertisements</option>
+              <option>Website Development</option><option>E-commerce Stores</option>
+              <option>Video Editing</option><option>Social Media Creative Content</option>
+            </select><span class="err">Please choose a service.</span></div>
+          <div class="field"><label for="r-budget">Project budget</label>
+            <select id="r-budget" name="budget">
+              <option value="">Select a range…</option>
+              <option>Under $250</option><option>$250 – $500</option><option>$500 – $1,000</option>
+              <option>$1,000 – $2,500</option><option>$2,500+</option><option>Not sure yet</option>
+            </select></div>
+          <div class="field full"><label for="r-desc">Project description *</label><textarea id="r-desc" name="description" placeholder="Tell us what you want — similar to this video, but for your product…"></textarea><span class="err">Please describe your project (at least 10 characters).</span></div>
+          <div class="field full"><label for="r-ref">Reference links (optional)</label><input id="r-ref" name="reference" placeholder="Links to your product, store or inspiration"></div>
+        </div>
+        <button class="btn btn-primary" type="submit" id="rSubmit" style="margin-top:1.4rem;width:100%;justify-content:center">Send Request
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+        <p class="form-note">Your request goes straight to the studio with this reference attached — we will know exactly which project you liked.</p>
+        <div class="success" id="refSuccess" role="status">Thank you — your request has been sent successfully with this reference attached. We will reply by email soon.</div>
+        <div class="success" id="refError" role="alert" style="background:#fef2f2;color:#b91c1c;border-color:#fecaca">Sorry, your request could not be sent. Please try again, or use the WhatsApp Contact button on the site.</div>
+        <button class="btn btn-ghost ref-done" type="button" id="rDone" style="display:none">Done — back to project</button>
+      </form>
     </div>
   </div>
 </div>
@@ -839,10 +908,11 @@ function openModal(id){document.getElementById(id).classList.add("open");documen
 function closeModals(){document.querySelectorAll(".modal").forEach(function(m){m.classList.remove("open")});document.body.style.overflow="";var mm=document.getElementById("mMedia");if(mm){mm.innerHTML="";mm.classList.remove("on");}var mi=document.getElementById("mImg");if(mi)mi.style.display="";stopReel();}
 document.querySelectorAll("[data-close]").forEach(function(b){b.addEventListener("click",closeModals);});
 document.querySelectorAll("[data-close-link]").forEach(function(b){b.addEventListener("click",closeModals);});
-document.querySelectorAll(".modal").forEach(function(m){m.addEventListener("click",function(e){if(e.target===m)closeModals();});});
-document.addEventListener("keydown",function(e){if(e.key==="Escape")closeModals();});
+document.querySelectorAll(".modal").forEach(function(m){m.addEventListener("click",function(e){if(e.target===m&&m.id!=="refModal")closeModals();});});
+document.addEventListener("keydown",function(e){if(e.key!=="Escape")return;if(document.getElementById("refModal").classList.contains("open"))closeRefInquiry();else closeModals();});
 
 function openProject(p){
+  currentProject=p;
   document.getElementById("mImg").src=p.img;
   document.getElementById("mImg").alt=p.alt;
   var media=document.getElementById("mMedia"),mImg=document.getElementById("mImg");
@@ -872,6 +942,114 @@ function openProject(p){
   });
   openModal("projectModal");
 }
+
+
+/* ---------- Reference inquiry: request something like this project/service ---------- */
+var currentProject=null,currentRef=null,refSubmitting=false;
+var CAT_SERVICE={"AI UGC Ads":"AI UGC-Style Video Ads","AI Product Ads":"AI Product Advertisements","Beauty Advertisements":"AI Product Advertisements","Product Commercials":"Product Commercials","CGI Advertisements":"CGI Advertisements","E-commerce Websites":"E-commerce Stores","Video Editing":"Video Editing"};
+function setSelect(sel,want){for(var i=0;i<sel.options.length;i++){if(sel.options[i].text===want){sel.selectedIndex=i;return true;}}return false;}
+function openRefInquiry(ref){
+  currentRef=ref;
+  var img=document.getElementById("rImg");
+  img.src=ref.img||"";img.alt=ref.alt||ref.title;img.style.display=ref.img?"":"none";
+  document.getElementById("rKicker").textContent=ref.kind==="service"?"You are requesting this service":"You are requesting something like this";
+  document.getElementById("rTitle").textContent=ref.title;
+  document.getElementById("rCat").textContent=ref.cat||"";
+  document.getElementById("rBack").innerHTML=ref.kind==="service"
+    ?'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> Back to services'
+    :'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> Back to project';
+  document.getElementById("rDone").textContent=ref.kind==="service"?"Done":"Done — back to project";
+  var sel=document.getElementById("r-service");
+  if(!setSelect(sel,ref.service||""))sel.selectedIndex=0;
+  document.getElementById("refSuccess").classList.remove("show");
+  document.getElementById("refError").classList.remove("show");
+  document.getElementById("rDone").style.display="none";
+  var vid=document.querySelector("#mMedia video");if(vid&&!vid.paused)vid.pause();
+  openModal("refModal");
+  document.querySelector("#refModal .modal-box").scrollTop=0;
+  setTimeout(function(){document.getElementById("r-name").focus();},60);
+}
+function closeRefInquiry(){
+  document.getElementById("refModal").classList.remove("open");
+  if(!document.getElementById("projectModal").classList.contains("open")&&
+     !document.getElementById("reelModal").classList.contains("open")){
+    document.body.style.overflow="";
+  }
+}
+document.getElementById("mRequestBtn").addEventListener("click",function(){
+  if(!currentProject)return;
+  var p=currentProject;
+  var svc=CAT_SERVICE[p.cat]||"";
+  if(!svc&&p.services&&p.services.length)svc=p.services[0];
+  openRefInquiry({kind:"project",title:p.title,cat:p.cat,img:p.img,alt:p.alt,service:svc});
+});
+/* Service cards open the same reference form (service attached) instead of jumping to contact */
+document.addEventListener("click",function(e){
+  var a=e.target.closest?e.target.closest("[data-service]"):null;
+  if(!a)return;
+  e.preventDefault();
+  var card=a.closest(".svc"),img=card?card.querySelector("img"):null;
+  var title=a.getAttribute("data-service");
+  openRefInquiry({kind:"service",title:title,cat:"AK Creative Studio service",img:img?img.src:"",alt:title,service:title});
+});
+document.getElementById("rBack").addEventListener("click",closeRefInquiry);
+document.getElementById("rClose").addEventListener("click",closeRefInquiry);
+document.getElementById("rDone").addEventListener("click",closeRefInquiry);
+document.getElementById("refModal").addEventListener("click",function(e){if(e.target===this)closeRefInquiry();});
+
+document.getElementById("refForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  if(refSubmitting||!currentRef)return;
+  var v=function(id){return document.getElementById(id).value.trim();};
+  var checks=[
+    ["r-name",v("r-name").length>1],
+    ["r-email",/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("r-email"))],
+    ["r-country",v("r-country").length>1],
+    ["r-service",v("r-service")!==""],
+    ["r-desc",v("r-desc").length>=10]
+  ],ok=true,firstBad=null;
+  checks.forEach(function(c){
+    var field=document.getElementById(c[0]).closest(".field");
+    field.classList.toggle("invalid",!c[1]);
+    if(!c[1]){ok=false;if(!firstBad)firstBad=document.getElementById(c[0]);}
+  });
+  if(!ok){firstBad.focus();return;}
+  var btn=document.getElementById("rSubmit");
+  var success=document.getElementById("refSuccess"),error=document.getElementById("refError");
+  success.classList.remove("show");error.classList.remove("show");
+  refSubmitting=true;btn.disabled=true;var btnText=btn.innerHTML;btn.textContent="Sending...";
+  var refLine=currentRef.kind==="service"
+    ?"Service: "+currentRef.title+" — customer requested this service"
+    :"Project: "+currentRef.title+" ("+currentRef.cat+") — customer wants a similar video";
+  var userLinks=v("r-ref");
+  var now=new Date();
+  var fields={
+    name:{stringValue:v("r-name")},email:{stringValue:v("r-email")},
+    company:{stringValue:v("r-company")},country:{stringValue:v("r-country")},
+    service:{stringValue:v("r-service")},budget:{stringValue:v("r-budget")},
+    description:{stringValue:"[Wants something like: "+currentRef.title+" ("+currentRef.cat+")]\n\n"+v("r-desc")},
+    reference:{stringValue:refLine+(userLinks?"\nCustomer reference links: "+userLinks:"")},
+    status:{stringValue:"New"},note:{stringValue:""},
+    createdAt:{timestampValue:now.toISOString()},at:{integerValue:String(now.getTime())}
+  };
+  fetch("https://firestore.googleapis.com/v1/projects/channel-analyzer-d1bc2/databases/(default)/documents/akcs_inquiries?key=AIzaSyC0-Anyjl6l04eCdJ4DjasQrWzkI8O55MQ",{
+    method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:fields})
+  }).then(function(r){
+    if(!r.ok)throw new Error("submit failed");
+    success.classList.add("show");
+    document.getElementById("rDone").style.display="";
+    e.target.reset();
+    setSelect(document.getElementById("r-service"),currentRef.service||"");
+    success.scrollIntoView({behavior:"smooth",block:"nearest"});
+  }).catch(function(){
+    error.classList.add("show");
+  }).finally(function(){refSubmitting=false;btn.disabled=false;btn.innerHTML=btnText;});
+});
+["r-name","r-email","r-country","r-service","r-desc"].forEach(function(id){
+  document.getElementById(id).addEventListener("input",function(){
+    this.closest(".field").classList.remove("invalid");
+  });
+});
 
 /* ---------- Showreel ---------- */
 var REEL=[
