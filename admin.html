@@ -140,6 +140,20 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:#9a92ad}
 .ref-section .ref-full{white-space:pre-wrap;word-break:break-word;font-size:13.5px;color:var(--muted);margin:10px 0 0}
 .ref-links{margin:10px 0 0;padding:0;list-style:none}.ref-links li{margin:5px 0;word-break:break-all;font-size:14px}
 .theme-toggle{margin:2px 0 4px}
+/* direct video upload */
+.vid-drop{border:2px dashed var(--purple2);background:linear-gradient(150deg,var(--lav2),var(--lav));border-radius:16px;padding:18px;text-align:center;transition:.2s}
+.vid-drop.drag{border-color:var(--purple);background:var(--lav);transform:scale(1.01)}
+.vid-drop .vid-ico{font-size:34px;line-height:1}
+.vid-drop b{display:block;font-size:16px;margin:8px 0 3px}
+.vid-preview{width:100%;max-height:320px;border-radius:14px;background:#000;display:none;margin-top:12px}
+.vid-meta{font-size:13.5px;color:var(--muted);margin-top:9px;word-break:break-word}
+.vid-status{font-size:14px;font-weight:700;margin-top:9px;min-height:20px}
+.vid-status.err-msg{color:#b91c1c}.vid-status.ok-msg{color:#15803d}.vid-status.warn-msg{color:#b45309}
+.vid-prog{height:12px;background:var(--lav);border-radius:99px;overflow:hidden;margin-top:10px;display:none}
+.vid-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--purple2),#a78bfa);transition:width .2s}
+html[data-theme="dark"] .vid-status.err-msg{color:#fca5a5}
+html[data-theme="dark"] .vid-status.ok-msg{color:#86efac}
+html[data-theme="dark"] .vid-status.warn-msg{color:#fcd34d}
 /* dark mode (auto 7pm-7am, or manual) */
 html[data-theme="dark"]{--ivory:#141021;--paper:#1e1832;--ink:#f4f0fc;--muted:#b8aed2;--purple:#c4b5fd;--purple2:#8b5cf6;--deep:#e9e2ff;--lav:#2e2350;--lav2:#251b42;--line:#3a2d5e;--shadow:0 14px 36px rgba(0,0,0,.45)}
 html[data-theme="dark"] body{background:linear-gradient(160deg,#171126,#100b1e 45%,#1a1230)}
@@ -195,6 +209,7 @@ html[data-theme="dark"] .ref-badge{color:#e9e2ff}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 <script>
 "use strict";
 var DEMO=new URLSearchParams(location.search).has("demo");
@@ -507,7 +522,19 @@ function pgEditor(){
   +'<div class="row-actions" style="margin-top:9px"><button type="button" class="btn ghost small" id="pf-pick-media">Choose from Media Library</button></div>'
   +'<label>…or cover image URL</label><input id="pf-cover" value="'+esc(p.cover&&p.cover.indexOf("data:")!==0?p.cover:"")+'" placeholder="https://…"></div>'
   +'<div class="full"><label>Image alt text</label><input id="pf-alt" value="'+esc(p.alt||"")+'"></div>'
-  +'<div class="full"><label>Video URL (YouTube, Vimeo or MP4 link)</label><input id="pf-video" value="'+esc(p.videoUrl||"")+'" placeholder="https://youtube.com/watch?v=…"><p class="muted small">Videos are added by link — large video files cannot be stored in the database.</p></div>'
+  +'<div class="full"><label>Project Video — direct upload</label>'
+  +'<div class="vid-drop" id="pf-vid-drop"><div class="vid-ico">🎬</div><b>Upload Video</b>'
+  +'<p class="muted small" style="margin:0 0 12px">Apni video file yahan se direct upload karein — MP4, WebM ya MOV. Drag &amp; drop bhi chalega.</p>'
+  +'<label class="btn" style="margin:0">📁 Choose Video File<input type="file" id="pf-video-file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" hidden></label>'
+  +'<video class="vid-preview" id="pf-video-prev" controls preload="metadata" playsinline></video>'
+  +'<div class="vid-meta" id="pf-video-meta"></div>'
+  +'<div class="vid-prog" id="pf-video-prog"><i></i></div>'
+  +'<div class="vid-status" id="pf-video-status" role="status"></div>'
+  +'<div class="row-actions" style="justify-content:center;margin-top:8px"><button type="button" class="btn danger small" id="pf-video-cancel" style="display:none">Cancel upload</button>'
+  +'<button type="button" class="btn ghost small" id="pf-video-replace" style="display:none">Replace video</button>'
+  +'<button type="button" class="btn danger small" id="pf-video-remove" style="display:none">Remove video</button></div></div>'
+  +'<label>…or Video URL (optional — YouTube, Vimeo or MP4 link)</label><input id="pf-video" value="'+esc(p.videoUrl||"")+'" placeholder="https://youtube.com/watch?v=…">'
+  +'<p class="muted small">Direct upload karne par link khud yahan aa jayega. Publish karne par video website par play hogi.</p></div>'
   +'<div class="full"><label>Gallery images</label><input type="file" id="pf-gallery-file" accept="image/*" multiple><div id="pf-gallery-prev" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"></div></div>'
   +'<div><label>SEO title</label><input id="pf-seo-title" value="'+esc(p.seoTitle||"")+'"></div>'
   +'<div><label>SEO description</label><input id="pf-seo-desc" value="'+esc(p.seoDescription||"")+'"></div>'
@@ -529,7 +556,98 @@ function pgEditor(){
   files.forEach(function(f){chain=chain.then(function(){return compressImage(f,1000,0.78).then(function(d){gallery.push(d);drawGallery()})})});
   chain.then(function(){toast("Gallery images added")})};
  $("pf-pick-media").onclick=function(){pickMedia(function(m){coverData=m.dataUrl||m.url||"";$("pf-cover").value="";syncPreview()})};
+ /* ----- direct video upload (Firebase Storage / demo simulation) ----- */
+ var vidUploading=false,vidTask=null,vidObjectUrl="",vidDemoTimer=null;
+ function fmtBytes(n){if(!n&&n!==0)return"";if(n<1024)return n+" B";if(n<1048576)return (n/1024).toFixed(1)+" KB";if(n<1073741824)return (n/1048576).toFixed(1)+" MB";return (n/1073741824).toFixed(2)+" GB"}
+ function fmtDur(sec){if(!isFinite(sec)||sec<0)return"";var m=Math.floor(sec/60),x=Math.round(sec%60);return m+":"+(x<10?"0":"")+x}
+ function vidStatus(msg,cls){var el=$("pf-video-status");el.textContent=msg||"";el.className="vid-status"+(cls?" "+cls:"")}
+ function vidProgress(pct){var bar=$("pf-video-prog");if(pct==null){bar.style.display="none";bar.querySelector("i").style.width="0"}else{bar.style.display="block";bar.querySelector("i").style.width=Math.max(0,Math.min(100,pct))+"%"}}
+ function vidButtons(){var has=!!$("pf-video").value.trim();
+  $("pf-video-cancel").style.display=vidUploading?"inline-flex":"none";
+  $("pf-video-replace").style.display=(!vidUploading&&has)?"inline-flex":"none";
+  $("pf-video-remove").style.display=(!vidUploading&&has)?"inline-flex":"none";}
+ function vidShowPreview(src,metaText){
+  var v=$("pf-video-prev");
+  if(src){v.src=src;v.style.display="block"}else{v.removeAttribute("src");v.load();v.style.display="none"}
+  if(metaText!=null)$("pf-video-meta").textContent=metaText;
+  vidButtons();
+ }
+ (function initVid(){
+  var url=$("pf-video").value.trim();
+  if(url&&/\.(mp4|webm|mov)(\?|#|$)/i.test(url)||url.indexOf("firebasestorage")>-1){vidShowPreview(url,"Current video: "+url)}
+  else if(url){vidShowPreview("", "Current video link: "+url)}
+  else vidButtons();
+ })();
+ $("pf-video").addEventListener("input",function(){if(!vidUploading)vidButtons()});
+ $("pf-video-replace").onclick=function(){$("pf-video-file").click()};
+ $("pf-video-remove").onclick=function(){
+  $("pf-video").value="";if(vidObjectUrl){URL.revokeObjectURL(vidObjectUrl);vidObjectUrl=""}
+  vidShowPreview("","");vidStatus("Video removed. Publish/Save karne par website se bhi hat jayegi.","warn-msg");};
+ $("pf-video-cancel").onclick=function(){
+  if(vidDemoTimer){clearInterval(vidDemoTimer);vidDemoTimer=null}
+  if(vidTask&&vidTask.cancel)vidTask.cancel();
+  vidUploading=false;vidTask=null;vidProgress(null);vidStatus("Upload cancelled. Form ka baqi data safe hai.","warn-msg");vidButtons();};
+ function vidErrorText(e){
+  var code=(e&&e.code)||"";
+  if(code==="storage/unauthorized"||code==="storage/unauthenticated")return "Upload permission nahi mili (Storage rules). Admin login check karein aur Firebase Storage rules publish karein — form data safe hai, dobara try karein.";
+  if(code==="storage/canceled")return "Upload cancelled.";
+  if(code==="storage/retry-limit-exceeded"||code==="storage/unknown")return "Upload fail ho gaya — internet ya Firebase Storage setup check karein (Storage enable + rules publish hona zaroori hai). Form data safe hai.";
+  if(code==="storage/quota-exceeded")return "Firebase Storage ki free limit khatam ho gayi hai. Purani videos delete karein ya plan upgrade karein.";
+  return "Upload fail: "+((e&&e.message)||code||"unknown error")+" — form data safe hai, dobara try karein.";
+ }
+ function startVidUpload(file){
+  if(!file)return;
+  var okType=/^video\/(mp4|webm|quicktime)$/.test(file.type)||/\.(mp4|webm|mov)$/i.test(file.name);
+  if(!okType){vidStatus("Sirf MP4, WebM ya MOV video upload ho sakti hai.","err-msg");return}
+  var MB=1048576;
+  if(file.size>200*MB){vidStatus("Ye video "+fmtBytes(file.size)+" hai — 200 MB se bari video upload nahi ho sakti. Pehle compress karke chhoti karein.","err-msg");return}
+  function proceed(){
+   if(vidObjectUrl)URL.revokeObjectURL(vidObjectUrl);
+   vidObjectUrl=URL.createObjectURL(file);
+   var v=$("pf-video-prev");vidShowPreview(vidObjectUrl,"");
+   v.onloadedmetadata=function(){$("pf-video-meta").textContent=file.name+" · "+fmtBytes(file.size)+(v.duration?" · "+fmtDur(v.duration):"")};
+   $("pf-video-meta").textContent=file.name+" · "+fmtBytes(file.size);
+   vidUploading=true;vidButtons();vidProgress(0);
+   if(DEMO){
+    vidStatus("DEMO mode — simulated upload (asal Storage par kuch nahi gaya)…");
+    var pct=0;
+    vidDemoTimer=setInterval(function(){pct+=Math.random()*16+7;
+     if(pct>=100){clearInterval(vidDemoTimer);vidDemoTimer=null;vidUploading=false;vidProgress(100);
+      $("pf-video").value="https://firebasestorage.googleapis.com/demo/akcs-videos/"+encodeURIComponent(file.name)+"?alt=media (DEMO)";
+      vidStatus("✓ DEMO upload complete — asal mode mein download link khud yahan aa jayega.","ok-msg");vidButtons();
+      setTimeout(function(){vidProgress(null)},900);}
+     else{vidProgress(pct);vidStatus("DEMO uploading… "+Math.floor(pct)+"%")}
+    },260);
+    return;
+   }
+   if(!user){vidUploading=false;vidProgress(null);vidStatus("Upload ke liye admin login zaroori hai. Dobara login karke try karein.","err-msg");vidButtons();return}
+   if(typeof firebase==="undefined"||!firebase.storage){vidUploading=false;vidProgress(null);vidStatus("Firebase Storage load nahi hua. Page refresh karke dobara try karein.","err-msg");vidButtons();return}
+   var safe=file.name.replace(/[^a-zA-Z0-9._-]+/g,"-");
+   var path="akcs-videos/"+Date.now()+"-"+safe;
+   vidStatus("Uploading… 0%");
+   try{
+    vidTask=firebase.storage().ref(path).put(file,{contentType:file.type||"video/mp4"});
+   }catch(e){vidUploading=false;vidProgress(null);vidStatus(vidErrorText(e),"err-msg");vidButtons();return}
+   vidTask.on("state_changed",
+    function(snap){var pct=snap.totalBytes?Math.round(snap.bytesTransferred/snap.totalBytes*100):0;vidProgress(pct);vidStatus("Uploading… "+pct+"% ("+fmtBytes(snap.bytesTransferred)+" / "+fmtBytes(snap.totalBytes)+")")},
+    function(e){vidUploading=false;vidTask=null;vidProgress(null);vidStatus(vidErrorText(e),"err-msg");vidButtons()},
+    function(){vidTask.snapshot.ref.getDownloadURL().then(function(url){
+      vidUploading=false;vidTask=null;vidProgress(100);$("pf-video").value=url;
+      vidStatus("✓ Video upload ho gayi! Ab Publish karein, website par play hogi.","ok-msg");vidButtons();logActivity("Uploaded project video",file.name);
+      setTimeout(function(){vidProgress(null)},900);
+     }).catch(function(e){vidUploading=false;vidTask=null;vidProgress(null);vidStatus(vidErrorText(e),"err-msg");vidButtons()})});
+  }
+  if(file.size>100*MB){
+   askConfirm("Ye video "+fmtBytes(file.size)+" hai (100 MB se bari). Storage free tier jaldi bhar sakta hai — compress karna behtar hai. Phir bhi upload karein?").then(function(ok){if(ok)proceed();else vidStatus("Upload roka gaya. Video compress karke dobara try karein.","warn-msg")});
+  }else proceed();
+ }
+ $("pf-video-file").onchange=function(){var f=this.files[0];this.value="";startVidUpload(f)};
+ var drop=$("pf-vid-drop");
+ ["dragenter","dragover"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add("drag")})});
+ ["dragleave","drop"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove("drag")})});
+ drop.addEventListener("drop",function(e){var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];startVidUpload(f)});
  function save(status){
+  if(vidUploading){toast("Video upload ho rahi hai — complete hone dein, phir Publish karein");return}
   var title=$("pf-title").value.trim();if(!title){toast("Project title is required");return}
   var id=editingProject?editingProject.id:uid("proj");
   var data={title:title,category:$("pf-cat").value,description:$("pf-desc").value.trim(),
@@ -596,7 +714,7 @@ function pgMedia(){
  if(folders.indexOf(mediaFolder)<0)mediaFolder="All";
  $("page").innerHTML=
   '<div class="card" style="margin-bottom:16px"><h3 style="margin-top:0">Upload Images</h3>'
-  +'<p class="muted small">Images are compressed automatically before saving so they fit the database. Videos are added by URL in the Project Editor — large video files cannot be stored here.</p>'
+  +'<p class="muted small">Images are compressed automatically before saving so they fit the database. Project videos ab Project Editor se direct upload hoti hain (Upload Video button) — yahan sirf images hain.</p>'
   +'<div class="toolbar"><input class="grow" id="mf-folder" placeholder="Folder name (e.g. Beauty, Product Ads)" value="'+(mediaFolder==="All"?"General":esc(mediaFolder))+'">'
   +'<label class="btn" style="margin:0">+ Add New<input type="file" id="mf-files" accept="image/*" multiple hidden></label></div>'
   +'<div class="progress" id="mf-prog"><i></i></div><p class="muted small" id="mf-status"></p></div>'
@@ -605,7 +723,13 @@ function pgMedia(){
      var collage=[0,1,2,3].map(function(i){return items[i]?'<img src="'+esc(items[i].dataUrl||items[i].url||"")+'">':"<i></i>"}).join("");
      return '<button class="folder'+(mediaFolder===f?" on":"")+'" data-folder="'+esc(f)+'"><span class="collage">'+collage+'</span><b>'+esc(f)+'</b><div class="muted small">'+items.length+" files</div></button>";
     }).join("")+"</div>"
-  +'<div class="toolbar"><input class="grow" id="mf-search" placeholder="Search media…"></div><div class="assets" id="mf-grid"></div>';
+  +'<div class="toolbar"><input class="grow" id="mf-search" placeholder="Search media…"></div><div class="assets" id="mf-grid"></div>'
+  +(function(){var vids=DB.projects.filter(function(x){return x.videoUrl});
+    if(!vids.length)return "";
+    return '<h3 style="margin:26px 0 12px">Project Videos ('+vids.length+')</h3><div class="assets">'
+     +vids.map(function(x){var direct=/\.(mp4|webm|mov)(\?|#|$)/i.test(x.videoUrl)||x.videoUrl.indexOf("firebasestorage")>-1;
+       return '<div class="asset">'+(direct?'<video src="'+esc(x.videoUrl)+'" controls preload="metadata" playsinline style="width:100%;aspect-ratio:4/3;object-fit:cover;background:#000;display:block"></video>':'<img src="'+esc(x.cover||"")+'" loading="lazy">')
+       +'<div class="meta"><b>'+esc(x.title)+'</b><span class="muted small">'+esc(x.category||"")+' · '+(direct?"Uploaded video":"Video link")+'</span></div></div>'}).join("")+"</div>"})();
  document.querySelectorAll("[data-folder]").forEach(function(b){b.onclick=function(){mediaFolder=b.getAttribute("data-folder");renderShell()}});
  function draw(){
   var q=$("mf-search").value.toLowerCase();
